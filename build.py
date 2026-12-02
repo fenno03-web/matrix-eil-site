@@ -11,6 +11,7 @@ from src.showlog import SHOWLOG, HIGHLIGHTS, press_for
 from src.stories import STORIES
 from src.i18n import TR
 from src.i18n_en import TR_EN, SEG_EN, RE_EN
+from src.i18n_de import SEG_DE, RE_DE
 from src.seg import walk
 
 ROOT = Path(__file__).parent
@@ -33,8 +34,8 @@ LOCALE = {'nl': 'nl_NL', 'en': 'en_GB', 'de': 'de_DE'}
 
 
 def has_lang(lang, page):
-    """Bestaat deze pagina in deze taal? Engels heeft de hele site, Duits alleen de hoofdpagina's."""
-    return lang in ('nl', 'en') or page in I18N
+    """Bestaat deze pagina in deze taal? Sinds december 2026 heeft elke taal de hele site."""
+    return True
 
 
 def lang_name(lang, page):
@@ -1533,7 +1534,8 @@ def privacy():
   <div class="wrap narrow prose">
     <span class="tag"><b>§</b> Privacy</span>
     <h2>Privacy</h2>
-    <p>MATRIX E.I.L. verzamelt via deze website alleen persoonsgegevens als je die zelf invult, zoals bij een bèta-aanmelding. Er worden geen tracking- of advertentiecookies gebruikt. Neem je contact op via e-mail of telefoon, dan gebruiken we je gegevens alleen om je bericht te beantwoorden.</p>
+    <p>MATRIX E.I.L. verzamelt via deze website alleen persoonsgegevens als je die zelf invult, zoals bij een bèta-aanmelding of in het contactformulier. Er worden geen tracking- of advertentiecookies gebruikt. Neem je contact op via e-mail of telefoon, dan gebruiken we je gegevens alleen om je bericht te beantwoorden.</p>
+    <p>Stuur je een bericht via het contactformulier, dan worden je naam, e-mailadres, je bericht en wat je verder invult opgeslagen in onze database bij Supabase en naar ons e-mailadres gestuurd. Je krijgt zelf een bevestiging per mail. We gebruiken die gegevens alleen om je bericht te beantwoorden. Wil je dat we ze verwijderen? Mail ons.</p>
     <p>Meld je je aan als bèta-tester voor een ARGUS-tool, dan worden je naam, e-mailadres en antwoorden via de formulierdienst FormSubmit naar ons e-mailadres gestuurd. We gebruiken die gegevens alleen om contact met je op te nemen over de bèta en bewaren ze niet langer dan nodig. Wil je dat we ze verwijderen? Mail ons.</p>
     <p>Lettertypen worden geladen via Google Fonts. Daarbij wordt je IP-adres door Google verwerkt.</p>
     <p>Vragen over privacy? Mail naar <a href="mailto:{MAIL}">{MAIL}</a>.</p>
@@ -2264,6 +2266,16 @@ _TR_EN = sorted(((nl.replace('{N}', str(len(SHOWLOG))), en.replace('{N}', str(le
                 key=lambda t: -len(t[0]))
 
 
+def seg_de(text):
+    """Duitse versie van een stuk tekst (na TR), of None als het zo kan blijven."""
+    if text in SEG_DE:
+        return SEG_DE[text]
+    new = text
+    for pat, rep in RE_DE:
+        new = re.sub(pat, rep, new)
+    return new if new != text else None
+
+
 def seg_en(text):
     """Engelse versie van een stuk tekst, of None als het zo kan blijven."""
     if text in SEG_EN:
@@ -2283,6 +2295,8 @@ def localize(html, lang):
         for nl, en in _TR_EN:
             html = html.replace(nl, en)
         html = walk(html, seg_en)
+    if lang == 'de':
+        html = walk(html, seg_de)
 
     def fix(m):
         attr, val = m.group(1), m.group(2)

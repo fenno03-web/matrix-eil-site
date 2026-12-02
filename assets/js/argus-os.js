@@ -5,8 +5,9 @@
   if (!os && !solo.length) return;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EN = document.documentElement.lang === 'en';
-  const T = (nl, en) => (EN ? en : nl);
-  const LOC = EN ? 'en-GB' : 'nl-NL';
+  const DE = document.documentElement.lang === 'de';
+  const T = (nl, en, de) => (EN ? en : DE ? (de ?? en) : nl);
+  const LOC = EN ? 'en-GB' : DE ? 'de-DE' : 'nl-NL';
   const small = () => innerWidth < 760;
   if (os) {
   const desk = os.querySelector('.aos-desk');
@@ -90,7 +91,7 @@
   }));
 
   // ---------------------------------------------------------------- Terminal
-  const BOOT = EN ? [
+  const BOOT = (EN || DE) ? [
     ['pr', 'argus --status'],
     ['di', 'ARGUS Systems · software branch of MATRIX E.I.L.'],
     ['di', 'hundred eyes loaded .......................... 100/100'],
@@ -113,7 +114,7 @@
     ['di', '[ IDEE ] HYPERION'],
     ['pr', 'wachter actief. typ help voor commando’s.'],
   ];
-  const HELP = EN ? [
+  const HELP = (EN || DE) ? [
     ['di', 'help                 this list'],
     ['di', 'ls                   all tools and their status'],
     ['di', 'open <tool>          open a tool, e.g. open kanon'],
@@ -144,7 +145,7 @@
   });
   const heimdall = q => {
     q = q.toLowerCase();
-    if (EN) {
+    if (EN || DE) {
       if (/backup|sync/.test(q)) return 'Backup console is in sync. Last comparison 0.4 seconds ago, no differences.';
       if (/overrun|late|time|curfew|chronos/.test(q)) return 'Main is running 2 minutes over. Curfew margin is still 18 minutes. I gave show control a heads-up.';
       if (/universe|dmx|signal|net/.test(q)) return 'All 12 universes received. Universe 7 had a short 0.2 second dropout at 22:14, stable since.';
@@ -172,20 +173,20 @@
       case 'status': return say(BOOT.slice(3, 9), 40);
       case 'open': {
         const hit = TOOLS.find(t => t === arg || NAMES[t].toLowerCase().startsWith(arg) && arg);
-        if (!hit) return say([['er', T(`Onbekende tool: ${arg || '(leeg)'}. Probeer ls.`, `Unknown tool: ${arg || '(empty)'}. Try ls.`)]]);
-        open(hit); return say([['ok', T(`${NAMES[hit]} geopend.`, `${NAMES[hit]} opened.`)]]);
+        if (!hit) return say([['er', T(`Onbekende tool: ${arg || '(leeg)'}. Probeer ls.`, `Unknown tool: ${arg || '(empty)'}. Try ls.`, `Unbekanntes Tool: ${arg || '(leer)'}. Versuch ls.`)]]);
+        open(hit); return say([['ok', T(`${NAMES[hit]} geopend.`, `${NAMES[hit]} opened.`, `${NAMES[hit]} geöffnet.`)]]);
       }
-      case 'heimdall': return say([['hd', 'Heimdall: ' + heimdall(arg || T('hallo', 'hello'))]], 0);
-      case 'whoami': return say([['di', T('gast · honderd ogen kijken mee', 'guest · a hundred eyes are watching')]]);
+      case 'heimdall': return say([['hd', 'Heimdall: ' + heimdall(arg || T('hallo', 'hello', 'hallo'))]], 0);
+      case 'whoami': return say([['di', T('gast · honderd ogen kijken mee', 'guest · a hundred eyes are watching', 'Gast · hundert Augen schauen zu')]]);
       case 'date': return say([['di', new Date().toLocaleString(LOC)]]);
       case 'clear': out.innerHTML = ''; return;
-      case 'sudo': return say([['er', T('Toegang geweigerd. Argus ziet alles.', 'Access denied. Argus sees everything.')]]);
+      case 'sudo': return say([['er', T('Toegang geweigerd. Argus ziet alles.', 'Access denied. Argus sees everything.', 'Zugriff verweigert. Argus sieht alles.')]]);
       case 'matrix': return say([['ok', 'Execution is the chariot of genius. · William Blake']]);
       case 'exit': close(term); return;
-      case 'rm': return say([['er', T('TARTARUS zegt nee. Showfiles gooien we niet weg.', 'TARTARUS says no. We don\'t throw show files away.')]]);
+      case 'rm': return say([['er', T('TARTARUS zegt nee. Showfiles gooien we niet weg.', 'TARTARUS says no. We don\'t throw show files away.', 'TARTARUS sagt nein. Showfiles werfen wir nicht weg.')]]);
       default:
-        if (TOOLS.includes(c.toLowerCase())) { open(c.toLowerCase()); return say([['ok', T(`${NAMES[c.toLowerCase()]} geopend.`, `${NAMES[c.toLowerCase()]} opened.`)]]); }
-        return say([['er', T(`Onbekend commando: ${c}. Typ help.`, `Unknown command: ${c}. Type help.`)]]);
+        if (TOOLS.includes(c.toLowerCase())) { open(c.toLowerCase()); return say([['ok', T(`${NAMES[c.toLowerCase()]} geopend.`, `${NAMES[c.toLowerCase()]} opened.`, `${NAMES[c.toLowerCase()]} geöffnet.`)]]); }
+        return say([['er', T(`Onbekend commando: ${c}. Typ help.`, `Unknown command: ${c}. Type help.`, `Unbekannter Befehl: ${c}. Tippe help.`)]]);
     }
   };
   const initTerm = (t, boot) => {
@@ -197,11 +198,11 @@
   function makeTerminal() {
     const t = document.createElement('section');
     t.className = 'win term'; t.dataset.win = 'terminal';
-    t.innerHTML = `<div class="win-bar"><span class="win-dots"><button class="win-x" aria-label="${T('Sluit terminal', 'Close terminal')}"></button><i></i><i></i></span><b>argus — terminal</b><span class="st">tty1</span></div>
-      <div class="win-body term-body"><div class="term-out" aria-live="polite"></div><form class="term-line"><label>argus@matrix:~$</label><input autocomplete="off" spellcheck="false" aria-label="${T('Typ een commando', 'Type a command')}"></form></div>`;
+    t.innerHTML = `<div class="win-bar"><span class="win-dots"><button class="win-x" aria-label="${T('Sluit terminal', 'Close terminal', 'Terminal schließen')}"></button><i></i><i></i></span><b>argus — terminal</b><span class="st">tty1</span></div>
+      <div class="win-body term-body"><div class="term-out" aria-live="polite"></div><form class="term-line"><label>argus@matrix:~$</label><input autocomplete="off" spellcheck="false" aria-label="${T('Typ een commando', 'Type a command', 'Tippe einen Befehl')}"></form></div>`;
     t._stop = [];
     desk.appendChild(t); place(t); wire(t); initTerm(t, false);
-    say([['di', T('Terug. Typ help.', 'Back. Type help.')]]);
+    say([['di', T('Terug. Typ help.', 'Back. Type help.', 'Zurück. Tippe help.')]]);
     return t;
   }
   term._stop = [];
@@ -285,7 +286,7 @@
         ctx.fillStyle = alert ? '#ff5a4d' : CYAN; ctx.beginPath(); ctx.arc(W / 2 + Math.sin(t / 30) * 8, ey, 4.5, 0, 7); ctx.fill();
         if (alert) alert--;
       });
-      const LINES = EN ? [
+      const LINES = (EN || DE) ? [
         ['ok', 'Bridge active · 12 universes · 0 differences'],
         ['ok', 'Backup in sync with FOH'],
         ['wa', 'Universe 7 · 0.2 s no data · recovered'],
@@ -397,7 +398,7 @@
         'Blackout': ['Master 0', 'Hold'],
         'Kleurpalet': ['Store · Palette 1', 'Color · Amber', 'Store · Palette 2', 'Color · Cyan', 'Store · Palette 3', 'Color · Magenta'],
         'Fan-out': ['Select · Group 2', 'Pan · Fan Ø', 'Tilt · Fan V', 'Store · Position 4'],
-        'Wis alles': ['Clear', 'Clear', T('Clear · Programmer leeg', 'Clear · Programmer empty')],
+        'Wis alles': ['Clear', 'Clear', T('Clear · Programmer leeg', 'Clear · Programmer empty', 'Clear · Programmer leer')],
       };
       MACROS['Colour palette'] = MACROS['Kleurpalet'];
       MACROS['Clear all'] = MACROS['Wis alles'];
@@ -408,7 +409,7 @@
         const steps = MACROS[b.dataset.m]; let i = 0;
         outEl.textContent = `▸ Macro “${b.dataset.m}” · Infinity Chimp\n`;
         timer = setInterval(() => {
-          if (i >= steps.length) { outEl.textContent += T(`✓ Klaar · ${steps.length} handelingen in 1 druk`, `✓ Done · ${steps.length} actions in 1 press`); clearInterval(timer); return; }
+          if (i >= steps.length) { outEl.textContent += T(`✓ Klaar · ${steps.length} handelingen in 1 druk`, `✓ Done · ${steps.length} actions in 1 press`, `✓ Fertig · ${steps.length} Handgriffe mit 1 Druck`); clearInterval(timer); return; }
           outEl.textContent += `  ${String(i + 1).padStart(2, '0')}  ${steps[i++]}\n`;
         }, still ? 0 : 180);
       }));
@@ -420,25 +421,25 @@
     tartarus(body, w) {
       const found = body.querySelector('.ta-found'), vault = body.querySelector('.ta-vault'), st = body.querySelector('.ta-st');
       const FILES = [
-        ['D:/Shows/Woeesj_2026_v3.chimp', 'Woeësj-Stock', 3], [T('Bureaublad/woeesj FINAL.chimp', 'Desktop/woeesj FINAL.chimp'), 'Woeësj-Stock', 4],
-        [T('USB/woeesj FINAL echt.chimp', 'USB/woeesj FINAL really.chimp'), 'Woeësj-Stock', 5], ['Downloads/sportclub_v1.show', 'Sportclub’25', 1],
+        ['D:/Shows/Woeesj_2026_v3.chimp', 'Woeësj-Stock', 3], [T('Bureaublad/woeesj FINAL.chimp', 'Desktop/woeesj FINAL.chimp', 'Desktop/woeesj FINAL.chimp'), 'Woeësj-Stock', 4],
+        [T('USB/woeesj FINAL echt.chimp', 'USB/woeesj FINAL really.chimp', 'USB/woeesj FINAL wirklich.chimp'), 'Woeësj-Stock', 5], ['Downloads/sportclub_v1.show', 'Sportclub’25', 1],
         ['D:/Shows/sportclub_v2.show', 'Sportclub’25', 2], ['USB/carnaval_radio.show', 'Carnaval Radio', 1],
-        ['Mail/carnaval_radio_v2.show', 'Carnaval Radio', 2], [T('Bureaublad/kopie van kopie.show', 'Desktop/copy of copy.show'), 'Carnaval Radio', 1],
+        ['Mail/carnaval_radio_v2.show', 'Carnaval Radio', 2], [T('Bureaublad/kopie van kopie.show', 'Desktop/copy of copy.show', 'Desktop/Kopie von Kopie.show'), 'Carnaval Radio', 1],
       ];
       let timers = [];
       const scan = () => {
         timers.forEach(clearTimeout); timers = [];
-        found.innerHTML = ''; vault.innerHTML = ''; st.textContent = T('Zoeken…', 'Searching…');
+        found.innerHTML = ''; vault.innerHTML = ''; st.textContent = T('Zoeken…', 'Searching…', 'Suche…');
         FILES.forEach((f, i) => timers.push(setTimeout(() => {
           const li = document.createElement('li'); li.innerHTML = `<span>${f[0]}</span><b>v${f[2]}</b>`; found.appendChild(li);
         }, (still ? 0 : 160) * i)));
         timers.push(setTimeout(() => {
-          st.textContent = T(`${FILES.length} gevonden · kluis bijgewerkt`, `${FILES.length} found · vault updated`);
+          st.textContent = T(`${FILES.length} gevonden · kluis bijgewerkt`, `${FILES.length} found · vault updated`, `${FILES.length} gefunden · Tresor aktualisiert`);
           const shows = {};
           FILES.forEach(f => { (shows[f[1]] = shows[f[1]] || []).push(f); });
           vault.innerHTML = Object.entries(shows).map(([s, fs]) => {
             const top = fs.reduce((a, b) => (b[2] > a[2] ? b : a));
-            return `<div class="ta-show"><h6>${s}</h6><p class="new">▲ v${top[2]} · ${T('nieuwste', 'latest')}</p><p>${fs.length - 1} ${T('oudere versies veilig bewaard', 'older versions stored safely')}</p></div>`;
+            return `<div class="ta-show"><h6>${s}</h6><p class="new">▲ v${top[2]} · ${T('nieuwste', 'latest', 'neueste')}</p><p>${fs.length - 1} ${T('oudere versies veilig bewaard', 'older versions stored safely', 'ältere Versionen sicher abgelegt')}</p></div>`;
           }).join('');
           found.querySelectorAll('li').forEach((li, i) => {
             const f = FILES[i], top = Math.max(...FILES.filter(x => x[1] === f[1]).map(x => x[2]));

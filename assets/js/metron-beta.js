@@ -5,13 +5,13 @@
   const KEY = 'sb_publishable_ZWzmO6NzE8zTTEnlgp1-lQ_LhdUFKpY'; // publieke sleutel, hoort in de site
   const form = document.querySelector('.mb-form');
   if (!form) return;
-  const lang = form.dataset.lang === 'en' ? 'en' : 'nl';
-  const L = (nl, en) => (lang === 'en' ? en : nl);
+  const lang = ['en', 'de'].includes(form.dataset.lang) ? form.dataset.lang : 'nl';
+  const L = (nl, en, de) => (lang === 'en' ? en : lang === 'de' ? (de ?? en) : nl);
   const MSG = {
-    invalid: L('Vul je naam en een geldig e-mailadres in.', 'Please enter your name and a valid email address.'),
-    consent: L('Vink het akkoord aan.', 'Please tick the consent box.'),
-    rate: L('Te veel aanmeldingen, probeer het later.', 'Too many sign-ups, please try again later.'),
-    server: L('Er ging iets mis, probeer het later opnieuw.', 'Something went wrong, please try again later.'),
+    invalid: L('Vul je naam en een geldig e-mailadres in.', 'Please enter your name and a valid email address.', 'Gib deinen Namen und eine gültige E-Mail-Adresse ein.'),
+    consent: L('Vink het akkoord aan.', 'Please tick the consent box.', 'Bitte setz den Haken bei der Zustimmung.'),
+    rate: L('Te veel aanmeldingen, probeer het later.', 'Too many sign-ups, please try again later.', 'Zu viele Anmeldungen, versuch es später noch einmal.'),
+    server: L('Er ging iets mis, probeer het later opnieuw.', 'Something went wrong, please try again later.', 'Etwas ist schiefgelaufen, versuch es später noch einmal.'),
   };
   const btn = form.querySelector('button[type="submit"]');
   const msg = form.querySelector('.bf-msg');
@@ -42,13 +42,13 @@
       name: val('name'), email: val('email'), company: val('company'), role: val('role'),
       console: val('console'), dj_gear: val('dj_gear'), os: (form.querySelector('input[name="os"]:checked') || {}).value || '',
       country: val('country'), motivation: val('motivation').slice(0, 2000), source: val('source'),
-      lang, consent: true,
+      lang: lang === 'de' ? 'en' : lang, consent: true,
       website: form.elements.website.value, // honeypot: mensen laten dit leeg
     };
 
     busy = true;
     btn.disabled = true;
-    btn.textContent = L('Versturen…', 'Sending…');
+    btn.textContent = L('Versturen…', 'Sending…', 'Wird gesendet…');
     form.classList.add('sending');
     msg.className = 'bf-msg';
     msg.textContent = '';

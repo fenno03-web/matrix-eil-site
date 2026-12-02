@@ -670,5 +670,7 @@
  "← Terug": "← Back",
  "← Vorige": "← Previous",
  "← Vorige show": "← Previous show",
- "Beta · aanmelding open": "Beta · sign-up open"
+ "Beta · aanmelding open": "Beta · sign-up open",
+ "MATRIX E.I.L. verzamelt via deze website alleen persoonsgegevens als je die zelf invult, zoals bij een bèta-aanmelding of in het contactformulier. Er worden geen tracking- of advertentiecookies gebruikt. Neem je contact op via e-mail of telefoon, dan gebruiken we je gegevens alleen om je bericht te beantwoorden.": "MATRIX E.I.L. only collects personal data through this website when you enter it yourself, such as in a beta sign-up or the contact form. No tracking or advertising cookies are used. If you contact us by email or phone, we only use your details to answer your message.",
+ "Stuur je een bericht via het contactformulier, dan worden je naam, e-mailadres, je bericht en wat je verder invult opgeslagen in onze database bij Supabase en naar ons e-mailadres gestuurd. Je krijgt zelf een bevestiging per mail. We gebruiken die gegevens alleen om je bericht te beantwoorden. Wil je dat we ze verwijderen? Mail ons.": "If you send a message through the contact form, your name, email address, message and anything else you fill in are stored in our database at Supabase and sent to our email address. You get a confirmation by email yourself. We only use these details to answer your message. Want us to delete them? Email us."
 }

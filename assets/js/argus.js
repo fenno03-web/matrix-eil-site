@@ -1,6 +1,7 @@
 // ARGUS: het oog, de systeemstart en de werkende demo's van de vier tools
 const EN = document.documentElement.lang === 'en';
-const TA = (nl, en) => (EN ? en : nl);
+const DE = document.documentElement.lang === 'de';
+const TA = (nl, en, de) => (EN ? en : DE ? (de ?? en) : nl);
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const two = n => String(n).padStart(2, '0');
 const mmss = s => `${two(Math.floor(Math.abs(s) / 60))}:${two(Math.abs(s) % 60)}`;
@@ -42,7 +43,7 @@ if (eye) {
 
 // Systeemstart: de statusregels worden uitgetypt
 const out = document.querySelector('.boot-out');
-const BOOT = EN ? [
+const BOOT = (EN || DE) ? [
   ['pr', '> argus --status'],
   ['di', 'ARGUS Systems · software branch of MATRIX E.I.L.'],
   ['di', 'hundred eyes loaded .......................... 100/100'],
@@ -199,8 +200,8 @@ if (horos) {
       b.g.classList.toggle('bad', bad);
       w[k].classList.toggle('bad', bad);
       w[k].textContent = bad
-        ? TA(`Viaduct · km ${b.km} · doorrijhoogte ${nl(b.h)} m · past niet, omrijden`, `Viaduct · km ${b.km} · clearance ${nl(b.h)} m · won't fit, detour`)
-        : TA(`Viaduct · km ${b.km} · doorrijhoogte ${nl(b.h)} m · vrij`, `Viaduct · km ${b.km} · clearance ${nl(b.h)} m · clear`);
+        ? TA(`Viaduct · km ${b.km} · doorrijhoogte ${nl(b.h)} m · past niet, omrijden`, `Viaduct · km ${b.km} · clearance ${nl(b.h)} m · won't fit, detour`, `Brücke · km ${b.km} · Durchfahrtshöhe ${nl(b.h)} m · passt nicht, umfahren`)
+        : TA(`Viaduct · km ${b.km} · doorrijhoogte ${nl(b.h)} m · vrij`, `Viaduct · km ${b.km} · clearance ${nl(b.h)} m · clear`, `Brücke · km ${b.km} · Durchfahrtshöhe ${nl(b.h)} m · frei`);
     });
   };
   slider.addEventListener('input', check);
@@ -224,7 +225,7 @@ if (eye) {
     dots.forEach((d, k) => setTimeout(() => d.classList.add('shut'), k * 6));
     if (cap) cap.dataset.was = cap.innerHTML;
     setTimeout(() => {
-      if (cap) cap.innerHTML = TA('<b>0</b> ogen open · dat gebeurde nog nooit', '<b>0</b> eyes open · that never happened before');
+      if (cap) cap.innerHTML = TA('<b>0</b> ogen open · dat gebeurde nog nooit', '<b>0</b> eyes open · that never happened before', '<b>0</b> Augen offen · das ist noch nie passiert');
       dots.forEach((d, k) => setTimeout(() => d.classList.remove('shut'), 400 + k * 6));
       setTimeout(() => { if (cap && cap.dataset.was) cap.innerHTML = cap.dataset.was; }, 2600);
     }, 700);

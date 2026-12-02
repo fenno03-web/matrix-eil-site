@@ -57,7 +57,7 @@ def walk(html, fn, attrs=True):
 
 
 def _attr(fn, name, val):
-    if not _texty(val) or name in ('data-href', 'data-cover', 'data-src') or val.startswith(('http', 'width=')):
+    if not _texty(val) or name in ('data-href', 'data-cover', 'data-src', 'data-lang', 'data-tool', 'data-open', 'data-demo') or val.startswith(('http', 'width=')):
         return val
     new = fn(val)
     return val if new is None else new
