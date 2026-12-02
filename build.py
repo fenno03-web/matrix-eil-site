@@ -11,6 +11,7 @@ from src.showlog import SHOWLOG, HIGHLIGHTS, press_for
 from src.stories import STORIES
 from src.i18n import TR
 from src.i18n_en import TR_EN, SEG_EN, RE_EN
+from src.i18n_de import SEG_DE, RE_DE
 from src.seg import walk
 
 ROOT = Path(__file__).parent
@@ -33,8 +34,8 @@ LOCALE = {'nl': 'nl_NL', 'en': 'en_GB', 'de': 'de_DE'}
 
 
 def has_lang(lang, page):
-    """Bestaat deze pagina in deze taal? Engels heeft de hele site, Duits alleen de hoofdpagina's."""
-    return lang in ('nl', 'en') or page in I18N
+    """Bestaat deze pagina in deze taal? Sinds december 2026 heeft elke taal de hele site."""
+    return True
 
 
 def lang_name(lang, page):
@@ -162,7 +163,7 @@ def footer(extra_js=''):
       </div>
       <div>
         <h4>Pagina's</h4>
-        <ul><li><a href="projecten.html">Projecten</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li></ul>
+        <ul><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
@@ -184,7 +185,8 @@ def footer(extra_js=''):
   </div>
 </footer>
 <button class="to-top" aria-label="Terug naar boven"><svg viewBox="0 0 54 54" aria-hidden="true"><circle class="track" cx="27" cy="27" r="25"/><circle class="bar" cx="27" cy="27" r="25"/></svg><span aria-hidden="true">↑</span></button>
-<script src="assets/js/main.js?v={ver('assets/js/main.js')}"></script>{extra_js}
+<script src="assets/js/main.js?v={ver('assets/js/main.js')}"></script>
+<script src="assets/js/contact.js?v={ver('assets/js/contact.js')}" defer></script>{extra_js}
 </body>
 </html>
 '''
@@ -199,6 +201,7 @@ def contact_block(q='Q6'):
     return f'''<section class="contact-block" id="contact" data-cue="{q}" data-cue-name="Contact">
   <div class="wrap">
     {cue_head(q, 'Contact', 'Standby for your call')}
+    <div class="cb-grid">
     <div class="reveal">
       <div class="standby-line">Standby</div>
       <h2 class="display">Plan je volgende<br><em>editie met ons.</em></h2>
@@ -210,8 +213,49 @@ def contact_block(q='Q6'):
         <a class="ig" href="{INSTA}" target="_blank" rel="noopener">Instagram · @matrix.eil</a>
       </div>
     </div>
+    {contact_form()}
+    </div>
   </div>
 </section>'''
+
+
+def L3(nl, en, de):
+    """Tekst in NL, EN of DE, naar de taal van de pagina die nu gebouwd wordt."""
+    return {'en': en, 'de': de}.get(LANG, nl)
+
+
+def contact_form():
+    """Contactformulier: post naar de Supabase-functie site-contact (assets/js/contact.js)."""
+    types = [L3('Festival', 'Festival', 'Festival'), L3('Evenement', 'Event', 'Veranstaltung'), L3('Carnaval', 'Carnival', 'Karneval'),
+             L3('Vereniging of jubileum', 'Club or anniversary', 'Verein oder Jubiläum'), L3('Bedrijfsevent', 'Corporate event', 'Firmenevent'),
+             L3('Samenwerking (techbedrijf)', 'Collaboration (tech company)', 'Zusammenarbeit (Technikfirma)'), 'ARGUS', L3('Anders', 'Other', 'Sonstiges')]
+    opts = ''.join(f'<option>{t}</option>' for t in types)
+    opt = f'<em>{L3("optioneel", "optional", "optional")}</em>'
+    return f'''<div class="cf-wrap reveal">
+      <form class="cf" data-lang="{LANG}" novalidate>
+        <div class="mb-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="cf-row">
+          <label><span>{L3('Naam', 'Name', 'Name')}</span><input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
+          <label><span>{L3('E-mail', 'Email', 'E-Mail')}</span><input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+        </div>
+        <div class="cf-row">
+          <label><span>{L3('Organisatie', 'Organisation', 'Organisation')} {opt}</span><input name="organisation" maxlength="160" autocomplete="organization"></label>
+          <label><span>{L3('Telefoon', 'Phone', 'Telefon')} {opt}</span><input type="tel" name="phone" maxlength="40" autocomplete="tel"></label>
+        </div>
+        <div class="cf-row">
+          <label><span>{L3('Waarvoor?', 'What for?', 'Wofür?')}</span><select name="event_type"><option value="">{L3('Kies', 'Choose', 'Wählen')}</option>{opts}</select></label>
+          <label><span>{L3('Datum', 'Date', 'Datum')} {opt}</span><input name="event_date" maxlength="60" placeholder="{L3('bijv. juni 2027', 'e.g. June 2027', 'z. B. Juni 2027')}"></label>
+        </div>
+        <label><span>{L3('Bericht', 'Message', 'Nachricht')}</span><textarea name="message" rows="4" required maxlength="4000" placeholder="{L3('Waar werk je aan, en waar kunnen we helpen?', 'What are you working on, and how can we help?', 'Woran arbeitest du, und wobei können wir helfen?')}"></textarea></label>
+        <p class="cf-note">{L3('We gebruiken je gegevens alleen om te reageren', 'We only use your details to reply', 'Wir nutzen deine Daten nur für die Antwort')} (<a href="privacy.html">privacy</a>).</p>
+        <button class="btn fill" type="submit">{L3('Verstuur bericht', 'Send message', 'Nachricht senden')}</button>
+        <p class="cf-msg" role="alert" aria-live="assertive"></p>
+      </form>
+      <div class="cf-thanks" hidden tabindex="-1">
+        <h3>{L3('Bericht ontvangen.', 'Message received.', 'Nachricht erhalten.')}</h3>
+        <p>{L3('Je krijgt een bevestiging per mail. We reageren meestal binnen een werkdag.', 'You will get a confirmation by email. We usually reply within one working day.', 'Du bekommst eine Bestätigung per E-Mail. Wir antworten meist innerhalb eines Werktags.')}</p>
+      </div>
+    </div>'''
 
 
 # ---------------------------------------------------------------- Home
@@ -697,7 +741,7 @@ ARGUS_TOOLS = [
     ('axis', 'AXIS', 'axis.png', 'In test', 'test', 'Planning, magazijn en show in één systeem.',
      'Een modulair platform voor de evenementenbranche: van planning en materiaal tot schermen en accreditatie.',
      ['Planning &amp; magazijn', 'LIVE: schermen en zones aansturen', 'Accreditatie, ook voor kleinere events'], 'gold', None),
-    ('metron', 'METRON', 'metron-logo.png', 'In test', 'test', 'Licht dat de beat kent.',
+    ('metron', 'METRON', 'metron-logo.png', 'Beta · aanmelding open', 'test', 'Licht dat de beat kent.',
      'Tempo en positie in de track rechtstreeks van de DJ-set naar je licht, zodat effecten en drops vanzelf kloppen.',
      ['BPM en beatpositie live binnen', 'Tempo naar je speedmasters', 'Markers voor drops en breaks'], 'gold', None),
     ('horos', 'HOROS', 'horos.png', 'In test', 'test', 'Navigatie die weet hoe hoog je truck is.',
@@ -864,6 +908,7 @@ def argus():
       <div class="stage now"><div class="pt"></div><h4>Live testing</h4><p>Draaien op echte evenementen, onder echte druk.</p><div class="who"><span class="f">CHRONOS</span><span class="f">BIFROST</span><span class="f">IRIS</span></div></div>
       <div class="stage"><div class="pt"></div><h4>Release</h4><p>Beschikbaar voor andere producties en operators.</p></div>
     </div>
+    <a class="link-arrow reveal" href="argus-roadmap.html" style="margin-top:28px">Volledige roadmap en updates</a>
   </div>
 </section>
 
@@ -1080,6 +1125,243 @@ def tool_page(i):
 {footer(chr(10) + '<script src="assets/js/argus.js?v=' + ver('assets/js/argus.js') + '"></script>' + chr(10) + '<script src="assets/js/argus-os.js?v=' + ver('assets/js/argus-os.js') + '"></script>' + chr(10) + '<script src="assets/js/beta.js?v=' + ver('assets/js/beta.js') + '"></script>')}'''
 
 
+# ---------------------------------------------------------------- ARGUS roadmap en changelog
+from src.argus_log import ARGUS_LOG, ROADMAP_STAGE_OF
+ROADMAP_PAGE = 'argus-roadmap.html'
+
+
+def argus_roadmap():
+    import datetime as _dt
+    stages = [T('Concept', 'Concept'), T('Ontwikkeling', 'Development'), 'Test', 'Live testing', T('Beta · open', 'Beta · open'), 'Release']
+    by = {k: [] for k in range(len(stages))}
+    names = {}
+    for t in ARGUS_TOOLS:
+        key, name, img, status = t[0], t[1], t[2], t[3]
+        names[key] = name
+        by[ROADMAP_STAGE_OF.get(key, 1)].append((key, name, img, status))
+    cols = ''
+    for i, st in enumerate(stages):
+        items = ''.join(f'''<a class="rm-tool" href="{TOOL_PAGE[k][0]}"><img src="assets/img/argus/{img}" alt="" loading="lazy"><span><b>{n}</b><small>{status}</small></span></a>'''
+                        for k, n, img, status in by[i])
+        if not items:
+            items = f'<p class="rm-empty">{T("Nog niets. Binnenkort.", "Nothing yet. Soon.")}</p>'
+        cols += f'''
+      <div class="rm-col{' has' if by[i] else ''}"><div class="rm-st"><span>{i + 1:02d}</span>{st}</div>{items}</div>'''
+    def fmt(d):
+        dt = _dt.date.fromisoformat(d)
+        maand = (['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] if LANG != 'en'
+                 else ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])[dt.month - 1]
+        return f'{dt.day} {maand} {dt.year}'
+    log = ''.join(f'''
+      <li class="reveal"><time datetime="{d}">{fmt(d)}</time><a class="cl-tool" href="{TOOL_PAGE[k][0]}">{names.get(k, k.upper())}</a><p>{T(nl, en)}</p></li>'''
+                  for d, k, nl, en in ARGUS_LOG)
+    title = T('ARGUS roadmap en updates | ARGUS Systems', 'ARGUS roadmap and updates | ARGUS Systems')
+    desc = T('Waar staat elke ARGUS-tool nu, van concept tot beta, en wat is er nieuw. CHRONOS, AXIS, METRON, HOROS, BIFROST en meer.',
+             'Where every ARGUS tool stands, from concept to beta, and what is new. CHRONOS, AXIS, METRON, HOROS, BIFROST and more.')
+    return f'''{head(title, desc, 'assets/img/argus/argus-systems.png', 'assets/img/argus/favicon.png', [ORG, crumbs(('ARGUS Systems', 'argus.html'), ('Roadmap', ROADMAP_PAGE))])}
+<body class="argus-page tool-page tp-gold roadmap-page">
+{header(ROADMAP_PAGE)}
+<main>
+<section class="section page-top" data-cue="Q1" data-cue-name="Roadmap">
+  <div class="wrap">
+    <nav class="tp-crumbs reveal" aria-label="{T('Kruimelpad', 'Breadcrumb')}"><a href="argus.html">ARGUS Systems</a><span>/</span><b>Roadmap</b></nav>
+    {cue_head('Q1', 'Roadmap', f'{len(ARGUS_TOOLS)} tools')}
+    <div class="intro-line">
+      <h1 class="title reveal">{T('Van idee<br>tot <em>in het veld.</em>', 'From idea<br>to <em>the field.</em>')}</h1>
+      <p class="lead reveal">{T('Elke ARGUS-tool begint op de vloer, bij een probleem tijdens een show. Hier zie je waar elke tool nu staat.',
+                                'Every ARGUS tool starts on the floor, with a problem during a show. Here you see where each tool stands now.')}</p>
+    </div>
+    <div class="rm-board reveal">{cols}
+    </div>
+  </div>
+</section>
+<section class="section" style="padding-top:0" data-cue="Q2" data-cue-name="Updates">
+  <div class="wrap">
+    {cue_head('Q2', T('Updates', 'Updates'), T('Nieuwste eerst', 'Newest first'))}
+    <ol class="changelog">{log}
+    </ol>
+    <div class="tp-ctas reveal" style="margin-top:40px"><a class="btn fill" href="{METRON_BETA}">{T('Meld je aan voor de METRON beta', 'Join the METRON beta')}</a><a class="link-arrow" href="argus.html">{T('Terug naar ARGUS Systems', 'Back to ARGUS Systems')}</a></div>
+  </div>
+</section>
+<div id="contact"></div>
+</main>
+{footer(chr(10) + '<script src="assets/js/argus.js?v=' + ver('assets/js/argus.js') + '"></script>')}'''
+
+
+# ---------------------------------------------------------------- Agenda
+from src.agenda import AGENDA
+AGENDA_PAGE = 'agenda.html'
+
+
+def agenda():
+    import datetime as _dt
+    today = _dt.date.today().isoformat()
+    up = sorted([a for a in AGENDA if (a[1] or a[0]) >= today], key=lambda a: a[0])
+    mnd = (['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'] if LANG != 'en'
+           else ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])
+    def d(iso):
+        x = _dt.date.fromisoformat(iso)
+        return f'<b>{x.day:02d}</b><span>{mnd[x.month - 1]} {x.year}</span>'
+    rows = ''.join(f'''
+      <li class="ag-row reveal" data-end="{end or start}"><div class="ag-d">{d(start)}{f'<i>→ {_dt.date.fromisoformat(end).day} {mnd[_dt.date.fromisoformat(end).month - 1]}</i>' if end else ''}</div>
+        <div class="ag-n"><h3>{name}</h3><span>{place}</span></div><div class="ag-r">{role}{f'<small>{who}</small>' if who else ''}</div></li>''' for start, end, name, place, role, who in up)
+    empty = f'''<div class="ag-empty reveal"><span class="standby-line">Standby</span><p>{T('Nieuwe shows worden hier binnenkort aangekondigd. Volg <a href="' + INSTA + '" target="_blank" rel="noopener">@matrix.eil</a> voor wat er nu speelt.',
+        'New shows will be announced here soon. Follow <a href="' + INSTA + '" target="_blank" rel="noopener">@matrix.eil</a> for what is on now.')}</p></div>'''
+    recent = [r for r in SHOWLOG if r[0] == max(x[0] for x in SHOWLOG)][-6:][::-1]
+    rec = ''.join(f'<li><span class="ag-y">{y}</span><b>{n}</b><span>{r}</span></li>' for y, n, r, c, slug in recent)
+    title = T('Agenda: aankomende shows | MATRIX E.I.L.', 'Calendar: upcoming shows | MATRIX E.I.L.')
+    desc = T('Waar draait MATRIX E.I.L. binnenkort? Aankomende festivals en evenementen waar we licht, visuals of LED verzorgen.',
+             'Where is MATRIX E.I.L. running next? Upcoming festivals and events where we handle lighting, visuals or LED.')
+    ev_ld = [{'@context': 'https://schema.org', '@type': 'Event', 'name': name, 'startDate': start, 'endDate': end or start,
+              'location': {'@type': 'Place', 'name': place, 'address': place}, 'eventStatus': 'https://schema.org/EventScheduled'} for start, end, name, place, role, who in up]
+    return f'''{head(title, desc, ld=[ORG, crumbs(('Agenda', AGENDA_PAGE))] + ev_ld)}
+<body class="page-svc agenda-page">
+{header(AGENDA_PAGE)}
+<main>
+<section class="section page-top" data-cue="Q1" data-cue-name="Agenda">
+  <div class="wrap">
+    {cue_head('Q1', T('Agenda', 'Calendar'), T(f'{len(up)} aankomend', f'{len(up)} upcoming'))}
+    <div class="intro-line">
+      <h1 class="title reveal">{T('Volgende<br><em>cue.</em>', 'Next<br><em>cue.</em>')}</h1>
+      <p class="lead reveal">{T('Hier draaien we binnenkort. Kom kijken, of plan je eigen show met ons.', 'This is where we run next. Come and see, or plan your own show with us.')}</p>
+    </div>
+    {f'<ol class="ag-list">{rows}</ol>' if up else empty}
+  </div>
+</section>
+<section class="section" style="padding-top:0" data-cue="Q2" data-cue-name="{T('Laatst gedraaid', 'Recently')}">
+  <div class="wrap">
+    {cue_head('Q2', T('Laatst gedraaid', 'Recently run'), max(x[0] for x in SHOWLOG))}
+    <ul class="ag-recent reveal">{rec}</ul>
+    <a class="link-arrow reveal" href="projecten.html#showlog">{T('Volledige showlog', 'Full show log')}</a>
+  </div>
+</section>
+{contact_block('Q3')}
+</main>
+<script>document.querySelectorAll('.ag-row').forEach(function(r){{if(r.dataset.end<new Date().toISOString().slice(0,10))r.remove();}});</script>
+{footer()}'''
+
+
+# ---------------------------------------------------------------- METRON download (voor toegelaten testers)
+METRON_DL = 'argus-metron-download.html'
+METRON_DL_FN = 'https://nxlozepwjjfxxxmcadnq.supabase.co/functions/v1/metron-download'
+
+
+def metron_download():
+    title = T('ARGUS Metron downloaden | ARGUS Systems', 'Download ARGUS Metron | ARGUS Systems')
+    desc = T('Download ARGUS Metron voor Windows of Mac. Voor toegelaten beta-testers met een beta-key.',
+             'Download ARGUS Metron for Windows or Mac. For accepted beta testers with a beta key.')
+    steps = [T('Download de installer voor jouw computer.', 'Download the installer for your computer.'),
+             T('Installeer en open ARGUS Metron.', 'Install and open ARGUS Metron.'),
+             T('Vul je beta-key in. Die staat in de mail waarmee je bent toegelaten.', 'Enter your beta key. It is in the mail that accepted you.'),
+             T('Koppel je CDJ’s of audio en je lichttafel, en draaien maar.', 'Connect your CDJs or audio and your console, and go.')]
+    st = ''.join(f'<li><b>{i + 1:02d}</b><span>{x}</span></li>' for i, x in enumerate(steps))
+    return f'''{head(title, desc, 'assets/img/metron/dsc04901.jpg', 'assets/img/argus/favicon.png', [ORG, crumbs(('ARGUS Systems', 'argus.html'), ('METRON', 'argus-metron.html'), ('Download', METRON_DL))])}
+<body class="argus-page tool-page tp-gold metron-beta metron-dl">
+{header(METRON_DL)}
+<main>
+<section class="mb-hero" data-cue="Q1" data-cue-name="Download">
+  <div class="mb-bg" aria-hidden="true"><img src="assets/img/metron/dsc04896.jpg" alt=""></div>
+  <span class="tp-ghost" aria-hidden="true">METRON</span>
+  <div class="wrap">
+    <div class="mb-copy">
+      <nav class="tp-crumbs reveal" aria-label="{T('Kruimelpad', 'Breadcrumb')}"><a href="argus.html">ARGUS Systems</a><span>/</span><a href="argus-metron.html">METRON</a><span>/</span><b>Download</b></nav>
+      <img class="mb-logo reveal" src="assets/img/argus/metron-logo.png" alt="ARGUS Metron" width="891" height="414">
+      <h1 class="reveal">{T('Download <em>METRON</em>', 'Download <em>METRON</em>')}</h1>
+      <p class="lead reveal">{T('Ben je toegelaten tot de beta? Download hier de nieuwste versie. Je hebt je beta-key nodig om METRON te starten.',
+                                'Accepted to the beta? Download the latest version here. You need your beta key to start METRON.')}</p>
+      <div class="dl-btns reveal">
+        <a class="dl-btn" href="{METRON_DL_FN}?os=windows" rel="nofollow"><span class="dl-os">Windows</span><small>64-bit · installer</small></a>
+        <a class="dl-btn" href="{METRON_DL_FN}?os=mac" rel="nofollow"><span class="dl-os">Mac</span><small>Apple silicon · .dmg</small></a>
+      </div>
+      <p class="tp-alt reveal">{T('Altijd de nieuwste versie. METRON werkt zichzelf daarna bij.', 'Always the latest version. METRON updates itself after that.')}</p>
+    </div>
+  </div>
+</section>
+<section class="section" data-cue="Q2" data-cue-name="{T('Zo begin je', 'Getting started')}">
+  <div class="wrap">
+    {cue_head('Q2', T('Zo begin je', 'Getting started'), '4 ' + T('stappen', 'steps'))}
+    <ol class="tp-steps dl-steps reveal">{st}</ol>
+    <div class="dl-nokey reveal">
+      <h2 class="title">{T('Nog geen<br><em>beta-key?</em>', 'No beta key<br><em>yet?</em>')}</h2>
+      <p>{T('De beta is bewust klein. Meld je aan, dan bekijken we je aanmelding persoonlijk.', 'The beta is kept small on purpose. Sign up and we will review it personally.')}</p>
+      <div class="tp-ctas"><a class="btn fill" href="{METRON_BETA}">{T('Meld je aan voor de beta', 'Join the beta')}</a>
+      <a class="link-arrow" href="{WHATSAPP}" target="_blank" rel="noopener">{T('Hulp nodig? WhatsApp', 'Need help? WhatsApp')}</a></div>
+    </div>
+  </div>
+</section>
+<div id="contact"></div>
+</main>
+{footer(chr(10) + '<script src="assets/js/argus.js?v=' + ver('assets/js/argus.js') + '"></script>')}'''
+
+
+# ---------------------------------------------------------------- Aftermovies
+# (bestand in assets/video, titel, onderschrift, project-slug of None, credit)
+FILMS = [
+    ('USC Lustrum', '2026', 'usc-lustrum', 'Film: @lokinstudios', [
+        ('usc-dag4', 'Dag 4 · Stelz Vriendendag'), ('usc-dag6', 'Dag 6 · Ongemengde dag'), ('usc-dag7', 'Dag 7 · Reünistendag'),
+        ('usc-dag8', 'Dag 8 · Familiedag'), ('usc-dag10', 'Dag 10 · La Grande Finale')]),
+    ('Carnaval Radio', '', 'carnaval-radio', '', [('carnaval-radio', 'Carnaval Radio')]),
+    ('Pinkpop', 'De Stille Jan', None, '', [('pinkpop', 'Pinkpop · De Stille Jan')]),
+    ('Essential Festival', '', None, '', [('essential', 'Essential Festival')]),
+]
+FILMS_PAGE = 'aftermovies.html'
+
+
+def aftermovies():
+    from src.showlog import SHOWLOG as _SL
+    def role(name):
+        hits = [r for y, n, r, c, slug in _SL if n.startswith(name)]
+        return hits[0] if len(hits) == 1 else ''  # meerdere jaren: niet gokken welk jaar de film is
+    groups = ''
+    n = 0
+    for title, sub, slug, credit, films in FILMS:
+        cards = ''
+        for f, cap in films:
+            n += 1
+            cards += f'''
+        <button type="button" class="film" data-src="assets/video/{f}.mp4" data-title="{cap}">
+          <span class="film-ph"><img src="assets/video/{f}.jpg" alt="{cap}" loading="lazy" decoding="async"><span class="film-play" aria-hidden="true"></span></span>
+          <span class="film-cap"><b>{n:02d}</b>{cap}</span>
+        </button>'''
+        link = f'<a class="link-arrow" href="project-{slug}.html">{T("Bekijk project", "View project")}</a>' if slug else ''
+        r = role(title)
+        meta = ' · '.join(x for x in [sub, r] if x)
+        groups += f'''
+    <section class="film-group reveal">
+      <header class="fg-head"><h2>{title}</h2>{f'<span class="fg-meta">{meta}</span>' if meta else ''}{f'<span class="fg-credit">{credit}</span>' if credit else ''}{link}</header>
+      <div class="film-grid{' one' if len(films) == 1 else ''}">{cards}
+      </div>
+    </section>'''
+    title = T('Aftermovies | MATRIX E.I.L.', 'Aftermovies | MATRIX E.I.L.')
+    desc = T('Aftermovies en beelden van shows waar MATRIX E.I.L. het licht, de visuals of het LED draaide: USC Lustrum, Carnaval Radio, Pinkpop en Essential Festival.',
+             'Aftermovies and footage from shows where MATRIX E.I.L. ran the lighting, visuals or LED: USC Lustrum, Carnaval Radio, Pinkpop and Essential Festival.')
+    return f'''{head(title, desc, 'assets/video/usc-dag10.jpg', ld=[ORG, crumbs(('Aftermovies', FILMS_PAGE))])}
+<body class="page-svc films-page">
+{header(FILMS_PAGE)}
+<main>
+<section class="film-hero" data-cue="Q1" data-cue-name="Aftermovies">
+  <video class="fh-bg" src="assets/video/showreel.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/img/reel-poster.jpg" aria-hidden="true"></video>
+  <div class="wrap">
+    {cue_head('Q1', 'Aftermovies', T(f'{n} films', f'{n} films'))}
+    <h1 class="title reveal">{T('Het bestaat maar even.<br><em>Dit bleef over.</em>', 'It only lasts a moment.<br><em>This is what remained.</em>')}</h1>
+    <p class="lead reveal">{T('Beelden van shows waar we het licht programmeerden en live bedienden. Klik op een film om hem met geluid te kijken.',
+                              'Footage from shows where we programmed and ran the lighting live. Click a film to watch it with sound.')}</p>
+  </div>
+</section>
+<section class="section" style="padding-top:clamp(30px,4vw,60px)" data-cue="Q2" data-cue-name="Films">
+  <div class="wrap">{groups}
+  </div>
+</section>
+{contact_block('Q3')}
+</main>
+<div class="film-modal" hidden role="dialog" aria-modal="true" aria-label="Film">
+  <button class="fm-x" type="button" aria-label="{T('Sluiten', 'Close')}">✕</button>
+  <video class="fm-v" controls playsinline preload="none"></video>
+  <p class="fm-t"></p>
+</div>
+{footer(chr(10) + '<script src="assets/js/films.js?v=' + ver('assets/js/films.js') + '"></script>')}'''
+
+
 # ---------------------------------------------------------------- METRON bèta-aanmelding
 # Formulier post naar de Supabase-functie metron-apply (zie assets/js/metron-beta.js).
 METRON_BETA = 'argus-metron-beta.html'
@@ -1165,6 +1447,7 @@ def metron_beta():
           <li><b>03</b><span>{T('Word je toegelaten, dan krijg je je beta-key en de download voor Windows of Mac.', 'If you are accepted, you get your beta key and the download for Windows or Mac.')}</span></li>
         </ol>
         <p class="tp-alt">{T('Vragen?', 'Questions?')} <a href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a> {T('of', 'or')} <a href="mailto:{MAIL}?subject=ARGUS%20Metron%20beta">{T('mail', 'email')}</a>.</p>
+        <p class="tp-alt">{T('Al toegelaten?', 'Already accepted?')} <a href="{METRON_DL}">{T('Download METRON', 'Download METRON')}</a>.</p>
       </div>
       <div class="mb-formwrap reveal">
       <form class="beta-form mb-form" data-tool="METRON" data-lang="{LANG}" novalidate>
@@ -1251,7 +1534,8 @@ def privacy():
   <div class="wrap narrow prose">
     <span class="tag"><b>§</b> Privacy</span>
     <h2>Privacy</h2>
-    <p>MATRIX E.I.L. verzamelt via deze website alleen persoonsgegevens als je die zelf invult, zoals bij een bèta-aanmelding. Er worden geen tracking- of advertentiecookies gebruikt. Neem je contact op via e-mail of telefoon, dan gebruiken we je gegevens alleen om je bericht te beantwoorden.</p>
+    <p>MATRIX E.I.L. verzamelt via deze website alleen persoonsgegevens als je die zelf invult, zoals bij een bèta-aanmelding of in het contactformulier. Er worden geen tracking- of advertentiecookies gebruikt. Neem je contact op via e-mail of telefoon, dan gebruiken we je gegevens alleen om je bericht te beantwoorden.</p>
+    <p>Stuur je een bericht via het contactformulier, dan worden je naam, e-mailadres, je bericht en wat je verder invult opgeslagen in onze database bij Supabase en naar ons e-mailadres gestuurd. Je krijgt zelf een bevestiging per mail. We gebruiken die gegevens alleen om je bericht te beantwoorden. Wil je dat we ze verwijderen? Mail ons.</p>
     <p>Meld je je aan als bèta-tester voor een ARGUS-tool, dan worden je naam, e-mailadres en antwoorden via de formulierdienst FormSubmit naar ons e-mailadres gestuurd. We gebruiken die gegevens alleen om contact met je op te nemen over de bèta en bewaren ze niet langer dan nodig. Wil je dat we ze verwijderen? Mail ons.</p>
     <p>Lettertypen worden geladen via Google Fonts. Daarbij wordt je IP-adres door Google verwerkt.</p>
     <p>Vragen over privacy? Mail naar <a href="mailto:{MAIL}">{MAIL}</a>.</p>
@@ -1961,7 +2245,7 @@ def aanvraag():
 PAGES = {'index.html': home, 'diensten.html': diensten, 'projecten.html': projecten, 'over.html': over,
          'argus.html': argus, 'privacy.html': privacy, '404.html': not_found,
          'operators.html': operators, 'faq.html': faq, 'woordenlijst.html': woordenlijst,
-         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta}
+         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download}
 for _s in STORIES:
     if _s not in {p[0] for p in PROJECTS}:
         PAGES[f'project-{_s}.html'] = (lambda k: lambda: story_page(k))(_s)
@@ -1980,6 +2264,16 @@ _TR = sorted(((nl.replace('{N}', str(len(SHOWLOG))), en.replace('{N}', str(len(S
               for nl, en, de in TR), key=lambda t: -len(t[0]))
 _TR_EN = sorted(((nl.replace('{N}', str(len(SHOWLOG))), en.replace('{N}', str(len(SHOWLOG)))) for nl, en in TR_EN),
                 key=lambda t: -len(t[0]))
+
+
+def seg_de(text):
+    """Duitse versie van een stuk tekst (na TR), of None als het zo kan blijven."""
+    if text in SEG_DE:
+        return SEG_DE[text]
+    new = text
+    for pat, rep in RE_DE:
+        new = re.sub(pat, rep, new)
+    return new if new != text else None
 
 
 def seg_en(text):
@@ -2001,6 +2295,8 @@ def localize(html, lang):
         for nl, en in _TR_EN:
             html = html.replace(nl, en)
         html = walk(html, seg_en)
+    if lang == 'de':
+        html = walk(html, seg_de)
 
     def fix(m):
         attr, val = m.group(1), m.group(2)

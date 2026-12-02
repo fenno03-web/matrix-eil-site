@@ -1,5 +1,5 @@
 const LANG = document.documentElement.lang || 'nl';
-const T = (nl, en) => (LANG === 'en' ? en : nl);
+const T = (nl, en, de) => (LANG === 'en' ? en : LANG === 'de' ? (de ?? en) : nl);
 const QUOTES = LANG === 'en' ? [
   ['No man ever steps in the same river twice.', 'Heraclitus'],
   ['Everything flows.', 'Heraclitus'],
@@ -106,8 +106,8 @@ const box = document.createElement('div');
 box.className = 'lightbox';
 box.setAttribute('role', 'dialog');
 box.setAttribute('aria-modal', 'true');
-box.innerHTML = `<button class="lb-close" aria-label="${T('Sluiten', 'Close')}">✕</button><figure><img alt=""></figure>` +
-  `<div class="lb-bar"><button class="lb-prev" aria-label="${T('Vorige', 'Previous')}">←</button><span class="lb-title"></span><span class="lb-count"></span><button class="lb-next" aria-label="${T('Volgende', 'Next')}">→</button></div>`;
+box.innerHTML = `<button class="lb-close" aria-label="${T('Sluiten', 'Close', 'Schließen')}">✕</button><figure><img alt=""></figure>` +
+  `<div class="lb-bar"><button class="lb-prev" aria-label="${T('Vorige', 'Previous', 'Zurück')}">←</button><span class="lb-title"></span><span class="lb-count"></span><button class="lb-next" aria-label="${T('Volgende', 'Next', 'Weiter')}">→</button></div>`;
 const lbImg = box.querySelector('img');
 let lbList = [], lbIdx = 0;
 function lbShow(i) {
@@ -152,7 +152,7 @@ document.querySelectorAll('[data-gallery]:not(.pp-grid)').forEach(el => {
 const gallery = document.querySelector('.gallery');
 if (gallery) {
   const imgs = [...gallery.querySelectorAll('img')];
-  imgs.forEach((img, i) => img.addEventListener('click', () => lbOpen(imgs.map(x => x.src), i, T('Uit het veld', 'From the field'))));
+  imgs.forEach((img, i) => img.addEventListener('click', () => lbOpen(imgs.map(x => x.src), i, T('Uit het veld', 'From the field', 'Aus dem Feld'))));
 }
 
 // Logboek: foto zweeft mee met de muis, klik opent de reeks
@@ -208,7 +208,7 @@ if (cues.length) {
     list = document.createElement('nav');
     list.className = 'cuelist';
     list.setAttribute('aria-label', 'Cuelijst');
-    list.innerHTML = `<span class="lbl">${T('Cuelijst', 'Cue list')}</span>` + cues.map((c, i) => {
+    list.innerHTML = `<span class="lbl">${T('Cuelijst', 'Cue list', 'Cueliste')}</span>` + cues.map((c, i) => {
       if (!c.id) c.id = 'cue-' + (i + 1);
       return `<a href="#${c.id}"><span class="n">${c.dataset.cueName}</span><span class="q">${c.dataset.cue}</span></a>`;
     }).join('');
@@ -346,12 +346,12 @@ const t0 = Date.now();
 const liveDot = document.querySelector('.showbar .live');
 if (liveDot) liveDot.addEventListener('click', () => {
   const s = Math.floor((Date.now() - t0) / 1000);
-  toast(T(`Je kijkt al <b>${pad(Math.floor(s / 60))}:${pad(s % 60)}</b> mee. De show loopt.`, `You've been watching for <b>${pad(Math.floor(s / 60))}:${pad(s % 60)}</b>. The show is running.`));
+  toast(T(`Je kijkt al <b>${pad(Math.floor(s / 60))}:${pad(s % 60)}</b> mee. De show loopt.`, `You've been watching for <b>${pad(Math.floor(s / 60))}:${pad(s % 60)}</b>. The show is running.`, `Du schaust schon <b>${pad(Math.floor(s / 60))}:${pad(s % 60)}</b> zu. Die Show läuft.`));
 });
 
 // Toetsen zoals op een lichttafel: B = blackout, G = GO. Typ "argus" voor het oog, de Konami-code voor een toegift.
 const black = document.createElement('div');
-black.className = 'blackout-layer'; black.textContent = T('Blackout · druk B', 'Blackout · press B');
+black.className = 'blackout-layer'; black.textContent = T('Blackout · druk B', 'Blackout · press B', 'Blackout · drück B');
 document.body.appendChild(black);
 let typed = '';
 const KONAMI = 'ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight,b,a';
@@ -365,12 +365,12 @@ addEventListener('keydown', e => {
   if (typed === 'argus') { bigEye(); typed = ''; return; }
   if (k === 'b' && keys[keys.length - 2] !== 'ArrowRight') {
     document.body.classList.toggle('blackout');
-    if (document.body.classList.contains('blackout')) toast(T('<b>Blackout.</b> Druk nog een keer op B voor licht.', '<b>Blackout.</b> Press B again for light.'));
+    if (document.body.classList.contains('blackout')) toast(T('<b>Blackout.</b> Druk nog een keer op B voor licht.', '<b>Blackout.</b> Press B again for light.', '<b>Blackout.</b> Drück noch einmal B für Licht.'));
   }
   if (k === 'g' && !typed.endsWith('arg') && !document.body.classList.contains('blackout')) {
     document.body.classList.add('leaving');
     setTimeout(() => document.body.classList.remove('leaving'), 420);
-    toast(T('<b>GO.</b> Volgende cue.', '<b>GO.</b> Next cue.'), 1800);
+    toast(T('<b>GO.</b> Volgende cue.', '<b>GO.</b> Next cue.', '<b>GO.</b> Nächster Cue.'), 1800);
   }
   if (k === 'f') fohPanel();
   if (k === 'h') hazer();
@@ -384,7 +384,7 @@ function bigEye() {
   wrap.className = 'big-eye';
   wrap.innerHTML = '<svg viewBox="0 0 600 600" aria-hidden="true"><defs><radialGradient id="beG"><stop offset="0" stop-color="#3fd8ee"/><stop offset=".5" stop-color="#d9ad4f"/><stop offset="1" stop-color="#1a140a"/></radialGradient><clipPath id="beClip"><path d="M60,300 Q300,80 540,300 Q300,520 60,300 Z"/></clipPath></defs>' +
     '<g class="lids"><path class="lid" d="M60,300 Q300,80 540,300 Q300,520 60,300 Z"/><g clip-path="url(#beClip)"><g class="pg"><circle cx="300" cy="300" r="96" fill="url(#beG)"/><circle cx="300" cy="300" r="40" fill="#030607"/><circle cx="318" cy="282" r="8" fill="#fff" opacity=".8"/></g></g></g></svg>' +
-    `<p>${T('Argus ziet je', 'Argus sees you')}</p>`;
+    `<p>${T('Argus ziet je', 'Argus sees you', 'Argus sieht dich')}</p>`;
   document.body.appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add('show'));
   const pg = wrap.querySelector('.pg');
@@ -403,7 +403,7 @@ function encore() {
   const el = document.createElement('div');
   el.className = 'encore';
   const [q, who] = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-  el.innerHTML = T(`<div><h2>Toe<br><em>gift.</em></h2><p>Je vond de verborgen cue. “${q}” · ${who}</p></div>`, `<div><h2>En<br><em>core.</em></h2><p>You found the hidden cue. “${q}” · ${who}</p></div>`);
+  el.innerHTML = T(`<div><h2>Toe<br><em>gift.</em></h2><p>Je vond de verborgen cue. “${q}” · ${who}</p></div>`, `<div><h2>En<br><em>core.</em></h2><p>You found the hidden cue. “${q}” · ${who}</p></div>`, `<div><h2>Zu<br><em>gabe.</em></h2><p>Du hast den versteckten Cue gefunden. „${q}“ · ${who}</p></div>`);
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
   const close = () => { el.classList.remove('show'); setTimeout(() => el.remove(), 600); };
@@ -417,7 +417,7 @@ if (logoEl) {
   logoEl.addEventListener('click', e => {
     clicks++; clearTimeout(ct); ct = setTimeout(() => { clicks = 0; }, 900);
     if (clicks >= 3 && document.body.classList.contains('home')) e.preventDefault();
-    if (clicks === 5) { clicks = 0; e.preventDefault(); toast(T('<b>Encore!</b> Druk ↑↑↓↓←→←→BA voor meer.', '<b>Encore!</b> Press ↑↑↓↓←→←→BA for more.'), 4000); }
+    if (clicks === 5) { clicks = 0; e.preventDefault(); toast(T('<b>Encore!</b> Druk ↑↑↓↓←→←→BA voor meer.', '<b>Encore!</b> Press ↑↑↓↓←→←→BA for more.', '<b>Zugabe!</b> Drück ↑↑↓↓←→←→BA für mehr.'), 4000); }
   });
 }
 
@@ -443,8 +443,8 @@ function fohPanel() {
   p = document.createElement('div');
   p.className = 'foh show';
   document.body.classList.add('foh-open');
-  p.innerHTML = `<div class="foh-head"><b>FOH</b><span>${T('Jij hebt nu de tafel', 'The desk is yours now')}</span><button aria-label="${T('Sluit', 'Close')}">×</button></div>` +
-    [T('Kleur', 'Colour'), 'Master', 'Haze', 'Strobe'].map((n, i) => `<label class="fdr"><input type="range" min="0" max="100" value="${[0, 100, 30, 0][i]}" data-f="${i}" orient="vertical"><span>${n}</span><b>${[0, 100, 30, 0][i]}</b></label>`).join('');
+  p.innerHTML = `<div class="foh-head"><b>FOH</b><span>${T('Jij hebt nu de tafel', 'The desk is yours now', 'Das Pult gehört jetzt dir')}</span><button aria-label="${T('Sluit', 'Close', 'Schließen')}">×</button></div>` +
+    [T('Kleur', 'Colour', 'Farbe'), 'Master', 'Haze', 'Strobe'].map((n, i) => `<label class="fdr"><input type="range" min="0" max="100" value="${[0, 100, 30, 0][i]}" data-f="${i}" orient="vertical"><span>${n}</span><b>${[0, 100, 30, 0][i]}</b></label>`).join('');
   document.body.appendChild(p);
   const root = document.documentElement, base = getComputedStyle(root).getPropertyValue('--accent');
   let strobeId = null;
@@ -460,7 +460,7 @@ function fohPanel() {
       if (v === 0) document.body.classList.remove('flash-on');
     }
   }));
-  toast(T('<b>FOH-modus.</b> Niet aan de master komen. Grapje, ga je gang.', '<b>FOH mode.</b> Don\'t touch the master. Just kidding, go ahead.'));
+  toast(T('<b>FOH-modus.</b> Niet aan de master komen. Grapje, ga je gang.', '<b>FOH mode.</b> Don\'t touch the master. Just kidding, go ahead.', '<b>FOH-Modus.</b> Finger weg vom Master. Kleiner Scherz, leg los.'));
 }
 
 // Rookmachine: de pagina loopt even vol haze
@@ -471,7 +471,7 @@ function hazer() {
   h.innerHTML = '<i></i><i></i><i></i><i></i>';
   document.body.appendChild(h);
   setTimeout(() => h.remove(), 9000);
-  toast(T(['<b>Hazer aan.</b> Hopelijk heeft iemand de rookmelders overbrugd.', '<b>Hazer aan.</b> Nu zie je pas wat de beams doen.', '<b>Hazer op 100%.</b> De fotograaf is blij, de brandweer minder.'], ['<b>Hazer on.</b> Hopefully someone bypassed the smoke detectors.', '<b>Hazer on.</b> Now you can finally see what the beams do.', '<b>Hazer at 100%.</b> The photographer is happy, the fire brigade less so.'])[Math.floor(Math.random() * 3)]);
+  toast(T(['<b>Hazer aan.</b> Hopelijk heeft iemand de rookmelders overbrugd.', '<b>Hazer aan.</b> Nu zie je pas wat de beams doen.', '<b>Hazer op 100%.</b> De fotograaf is blij, de brandweer minder.'], ['<b>Hazer on.</b> Hopefully someone bypassed the smoke detectors.', '<b>Hazer on.</b> Now you can finally see what the beams do.', '<b>Hazer at 100%.</b> The photographer is happy, the fire brigade less so.'], ['<b>Hazer an.</b> Hoffentlich hat jemand die Rauchmelder überbrückt.', '<b>Hazer an.</b> Jetzt siehst du erst, was die Beams machen.', '<b>Hazer auf 100 %.</b> Der Fotograf freut sich, die Feuerwehr weniger.'])[Math.floor(Math.random() * 3)]);
 }
 
 // Strobe: kort, en onder de drie flitsen per seconde
@@ -480,12 +480,12 @@ function strobe() {
   document.body.classList.add('strobing');
   let n = 0;
   const id = setInterval(() => { document.body.classList.toggle('flash-on'); if (++n >= 6) { clearInterval(id); document.body.classList.remove('flash-on', 'strobing'); } }, 360);
-  toast(T('<b>Strobe.</b> Even kort. Epilepsiewaarschuwing staat op de flyer.', '<b>Strobe.</b> Just briefly. The epilepsy warning is on the flyer.'), 2200);
+  toast(T('<b>Strobe.</b> Even kort. Epilepsiewaarschuwing staat op de flyer.', '<b>Strobe.</b> Just briefly. The epilepsy warning is on the flyer.', '<b>Strobe.</b> Nur kurz. Die Epilepsiewarnung steht auf dem Flyer.'), 2200);
 }
 
 // Spiekbriefje met de sneltoetsen
 function cheatSheet() {
-  toast(T('<b>Tafeltoetsen</b> · B blackout · G go · F FOH · H hazer · S strobe · typ “argus”', '<b>Desk keys</b> · B blackout · G go · F FOH · H hazer · S strobe · type “argus”'), 6000);
+  toast(T('<b>Tafeltoetsen</b> · B blackout · G go · F FOH · H hazer · S strobe · typ “argus”', '<b>Desk keys</b> · B blackout · G go · F FOH · H hazer · S strobe · type “argus”', '<b>Pulttasten</b> · B Blackout · G Go · F FOH · H Hazer · S Strobe · tippe „argus“'), 6000);
 }
 
 // Knoppen die je niet mag indrukken
@@ -535,7 +535,7 @@ function nope() {
 }
 document.querySelectorAll('.foot-bottom').forEach(fb => {
   const b = document.createElement('button');
-  b.className = 'nope'; b.type = 'button'; b.innerHTML = `<i></i>${T('Niet indrukken', 'Do not press')}`;
+  b.className = 'nope'; b.type = 'button'; b.innerHTML = `<i></i>${T('Niet indrukken', 'Do not press', 'Nicht drücken')}`;
   b.addEventListener('click', nope);
   fb.appendChild(b);
 });
@@ -553,7 +553,7 @@ if (finePointer) {
     t.innerHTML = '<span class="truck" aria-hidden="true"><b>MATRIX</b></span>';
     document.body.appendChild(t);
     setTimeout(() => t.remove(), 5200);
-    toast(T('<b>Load-out?</b> Vergeet de gaffa niet. En ons nummer: wa.me/31630971404', '<b>Load-out?</b> Don\'t forget the gaffa. And our number: wa.me/31630971404'), 4800);
+    toast(T('<b>Load-out?</b> Vergeet de gaffa niet. En ons nummer: wa.me/31630971404', '<b>Load-out?</b> Don\'t forget the gaffa. And our number: wa.me/31630971404', '<b>Load-out?</b> Vergiss das Gaffa nicht. Und unsere Nummer: wa.me/31630971404'), 4800);
   });
 }
 
