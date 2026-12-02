@@ -473,7 +473,7 @@ def home():
       {cue_head('Q5', 'Argus Systems', 'In ontwikkeling')}
       <div class="reveal">
         <h2 class="title">Honderd ogen<br>op <em>de show.</em></h2>
-        <p>ARGUS Systems is de softwaretak van MATRIX, vernoemd naar Argus Panoptes, de wachter met honderd ogen. Elf tools voor licht, video en productie, gebouwd op de vloer en getest waar het telt: live, in het veld.</p>
+        <p>ARGUS Systems is de softwaretak van MATRIX, vernoemd naar Argus Panoptes, de wachter met honderd ogen. Twaalf tools voor licht, video en productie, gebouwd op de vloer en getest waar het telt: live, in het veld.</p>
         <div class="chips"><span>CHRONOS</span><span>BIFROST</span><span>IRIS</span><span class="t">AXIS</span><a class="t beta" href="argus-metron-beta.html">METRON · BETA</a><span class="t">HOROS</span><span class="t">KANON</span><span class="t">+4</span></div>
         <a class="btn" href="argus.html">Open de regiekamer</a>
       </div>
@@ -735,10 +735,10 @@ def eye_svg():
 # ---------------------------------------------------------------- ARGUS OS
 # (slug, naam, logo, status, statusklasse, kernzin, uitleg, punten, accentkleur, demo-markup of None)
 ARGUS_TOOLS = [
-    ('chronos', 'CHRONOS', 'chronos.png', 'Alpha · in het veld', 'field', 'Eén klok voor de hele productie.',
+    ('chronos', 'CHRONOS', 'chronos.png', 'Live testing', 'live', 'Eén klok voor de hele productie.',
      'Regie, backstage, kleedkamers en FOH zien live dezelfde tijd, op elk scherm en zonder internet.',
      ['Alle stages naast elkaar, met uitloop en curfew', 'Schermen voor backstage en kleedkamers', 'Volledig offline'], 'petrol', None),
-    ('axis', 'AXIS', 'axis.png', 'In test', 'test', 'Planning, magazijn en show in één systeem.',
+    ('axis', 'AXIS', 'axis.png', 'In test · besloten', 'test', 'Planning, magazijn en show in één systeem.',
      'Een modulair platform voor de evenementenbranche: van planning en materiaal tot schermen en accreditatie.',
      ['Planning &amp; magazijn', 'LIVE: schermen en zones aansturen', 'Accreditatie, ook voor kleinere events'], 'gold', None),
     ('metron', 'METRON', 'metron-logo.png', 'Beta · aanmelding open', 'test', 'Licht dat de beat kent.',
@@ -753,21 +753,24 @@ ARGUS_TOOLS = [
     ('visual', 'VISUAL INTELLIGENCE', 'visual-intelligence.webp', 'In ontwikkeling', 'dev', 'Richt je lampen vanaf de vloer.',
      'Positioneer lampen op locatie draadloos met een handheld, zoals een MSI Claw. Je wijst aan waar het licht moet komen en de lampen volgen. Dat maakt programmeren sneller en preciezer.',
      ['Draadloos vanaf een handheld', 'Lampen richten door aan te wijzen', 'Sneller posities en focus programmeren'], 'petrol', 'visual'),
-    ('hyperion', 'HYPERION', 'hyperion.webp', 'Concept', 'concept', 'Een lichttafel in je laptop.',
+    ('hyperion', 'HYPERION', 'hyperion.webp', 'In ontwikkeling · werking bewezen', 'dev', 'Een lichttafel in je laptop.',
      'Voor kleine evenementen zonder budget voor een echte lichttafel of lichtontwerper. HYPERION leest MVR-bestanden en maakt van een pc of laptop een overzichtelijke lichttool.',
      ['MVR-bestanden inlezen', 'Draait op een gewone pc of laptop', 'Gemaakt voor kleine events'], 'magenta', 'hyperion'),
-    ('treehouse', 'TREEHOUSE', 'treehouse.webp', 'Vroege ontwikkeling', 'dev', 'Macro’s voor de Infinity Chimp.',
+    ('treehouse', 'TREEHOUSE', 'treehouse.webp', 'Live testing · Woeësj-Stock', 'live', 'Macro’s voor de Infinity Chimp.',
      'Een macrotool voor de Infinity Chimp G2 en G3 van Highlite. Bouw een reeks handelingen één keer op en roep die daarna aan met één druk.',
      ['Voor Infinity Chimp G2 en G3', 'Macro’s overzichtelijk in een boom', 'Eén druk in plaats van tien'], 'petrol', 'treehouse'),
     ('tartarus', 'TARTARUS', 'tartarus.webp', 'Vroege ontwikkeling', 'dev', 'De kluis voor je showfiles.',
      'TARTARUS spoort showfiles op, zet ze veilig weg en sorteert en filtert ze, zodat je altijd de nieuwste versie pakt. Volledig offline.',
      ['Vindt showfiles op al je schijven', 'Sorteert per show en filtert op nieuwste versie', 'Volledig offline'], 'red', 'tartarus'),
-    ('kanon', 'KANON', 'kanon.webp', 'Vroege ontwikkeling · binnenkort live testing', 'dev', 'Volgspots die zelf volgen.',
+    ('kanon', 'KANON', 'kanon.webp', 'Live testing · besloten evenementen', 'live', 'Volgspots die zelf volgen.',
      'Tracking op basis van camerabeeld voor live events. KANON herkent waar de artiest staat en laat het licht meebewegen.',
      ['Tracking op basis van camerabeeld', 'Lampen volgen de artiest live', 'Gemaakt voor podium en tent'], 'petrol', 'kanon'),
     ('iris', 'IRIS', 'iris.webp', 'Vroege ontwikkeling · live testing', 'live', 'Stream Deck en Resolume, direct verbonden.',
      'Een directe koppeling van Stream Deck naar Resolume. Veel sneller en overzichtelijker dan een tussenlaag, met thumbnails die live terugkomen uit Resolume op je knoppen.',
      ['Directe koppeling, geen tussenlaag', 'Live thumbnails uit Resolume op de knoppen', 'Overzichtelijk ingedeeld per laag'], 'petrol', 'iris'),
+    ('cerberus', 'CERBERUS', 'cerberus.webp', 'In test', 'test', 'De waakhond van je netwerk.',
+     'CERBERUS is een data- en netwerkchecker voor live producties. De driekoppige wachter houdt in de gaten of je productienetwerk doet wat het moet doen.',
+     ['Checkt je data', 'Checkt je netwerk', 'Gebouwd voor productienetwerken'], 'red', 'cerberus'),
 ]
 DEMO_HINT = '<p class="aw-hint">Impressie · geen echte software</p>'
 
@@ -803,6 +806,10 @@ def aos_demo(kind):
                        for i, n in enumerate(['Intro', 'Tunnel', 'Strobe', 'Logo', 'Nebula', 'Glitch', 'Lines', 'Fire', 'Drop', 'Smoke', 'Grid', 'Out', 'BPM', 'Flash', 'Black']))
         return f'''<div class="ir"><div class="ir-deck">{keys}</div>
           <div class="ir-out"><div class="ir-prev"><i></i><span class="ir-name">Black</span></div><div class="ir-read"><span>Resolume <b class="ok">verbonden</b></span><span>Reactietijd <b class="ir-ms">—</b></span></div></div></div>'''
+    if kind == 'cerberus':
+        return '''<div class="ce"><div class="ta-bar"><button class="ce-go">Check opnieuw</button><span class="ce-st">Klaar</span></div>
+          <div class="ce-heads"><div><small>Apparaten</small><b class="ce-n">—</b></div><div><small>Data</small><b class="ce-d">—</b></div><div><small>Netwerk</small><b class="ce-w">—</b></div></div>
+          <ul class="ce-list"></ul></div>'''
     return ''
 
 
@@ -856,10 +863,26 @@ def argus_cards():
       <article class="ac ac-next reveal">
         <div class="ac-logo"><img src="assets/img/argus/argus-embleem.png" alt="" loading="lazy"></div>
         <span class="st">Volgende</span>
-        <h3>Het twaalfde oog?</h3>
+        <h3>Het dertiende oog?</h3>
         <p>Loop je op de vloer tegen iets aan waar nog geen goede tool voor is? Vertel het ons. De beste ideeën komen uit het veld.</p>
         <a class="btn" href="#contact">Deel je idee</a>
       </article>'''
+
+
+def argus_stages():
+    """Roadmap op argus.html, uit ROADMAP_STAGE_OF. Beta (4) valt hier onder Live testing."""
+    info = [('Concept', 'Een probleem dat we op de vloer zelf tegenkwamen.'),
+            ('Ontwikkeling', 'Eerste versies, gebouwd rond hoe een productie echt loopt.'),
+            ('Test', 'Intern en met operators uittesten en bijschaven.'),
+            ('Live testing', 'Draaien op echte evenementen, onder echte druk.'),
+            ('Release', 'Beschikbaar voor andere producties en operators.')]
+    cur = max(min(v, 3) for v in ROADMAP_STAGE_OF.values())
+    out = ''
+    for i, (h, p) in enumerate(info):
+        who = ''.join(f'<span{" class=\"f\"" if i == 3 else ""}>{t[1]}</span>' for t in ARGUS_TOOLS if min(ROADMAP_STAGE_OF.get(t[0], 1), 3) == i)
+        cls = 'now' if i >= 2 and i <= cur else 'done' if i < 2 else ''
+        out += f'      <div class="stage {cls}"><div class="pt"></div><h4>{h}</h4><p>{p}</p>' + (f'<div class="who">{who}</div>' if who else '') + '</div>\n'
+    return out.rstrip('\n')
 
 
 def argus():
@@ -867,7 +890,7 @@ def argus():
     for _t in ARGUS_TOOLS[:4]:
         tools = re.sub(rf'(id="{_t[0]}".*?</ul>)', lambda m, t=_t: m.group(1) + (f'\n      <a class="btn tool-more" href="{tool_href(t[0])}">Meer over {t[1]} · word bèta-tester</a>' if t[0] != 'metron' else
         f'\n      <div class="tool-more-row"><a class="btn fill tool-more" href="{METRON_BETA}">{T("Meld je aan voor de METRON beta", "Sign up for the METRON beta")}</a><a class="link-arrow" href="{tool_href(t[0])}">{T("Meer over METRON", "More about METRON")}</a></div>'), tools, count=1, flags=re.S)
-    return f'''{head("ARGUS Systems | MATRIX E.I.L.", "ARGUS Systems is de softwaretak van MATRIX E.I.L.: CHRONOS, AXIS, METRON, HOROS, BIFROST, VISUAL INTELLIGENCE, HYPERION, TREEHOUSE, TARTARUS, KANON en IRIS. Software voor licht, video en productie, gebouwd vanuit de praktijk.", "assets/img/chronos-overzicht.jpg", "assets/img/argus/favicon.png")}
+    return f'''{head("ARGUS Systems | MATRIX E.I.L.", "ARGUS Systems is de softwaretak van MATRIX E.I.L.: CHRONOS, AXIS, METRON, HOROS, BIFROST, VISUAL INTELLIGENCE, HYPERION, TREEHOUSE, TARTARUS, KANON, IRIS en CERBERUS. Software voor licht, video en productie, gebouwd vanuit de praktijk.", "assets/img/chronos-overzicht.jpg", "assets/img/argus/favicon.png")}
 <body class="argus-page">
 {header('argus.html')}
 <main>
@@ -889,7 +912,7 @@ def argus():
   <div class="wrap">
     {cue_head('Q2', 'ARGUS OS', 'argus://desktop')}
     <div class="intro-line">
-      <h2 class="title reveal">Elf tools.<br><em>Eén wachter.</em></h2>
+      <h2 class="title reveal">Twaalf tools.<br><em>Eén wachter.</em></h2>
       <p class="lead reveal">ARGUS Systems bouwt de software die we op de vloer zelf misten, tussen de cases en op echte producties. Open hieronder een tool, sleep de vensters rond of typ een commando in de terminal.</p>
     </div>
     {aos_html()}
@@ -902,11 +925,7 @@ def argus():
     <h2 class="title reveal">Van idee<br>naar <em>het veld.</em></h2>
     <div class="roadmap reveal">
       <span class="prog"></span>
-      <div class="stage done"><div class="pt"></div><h4>Concept</h4><p>Een probleem dat we op de vloer zelf tegenkwamen.</p><div class="who"><span>HYPERION</span></div></div>
-      <div class="stage done"><div class="pt"></div><h4>Ontwikkeling</h4><p>Eerste versies, gebouwd rond hoe een productie echt loopt.</p><div class="who"><span>TREEHOUSE</span><span>TARTARUS</span><span>KANON</span><span>VISUAL INTELLIGENCE</span></div></div>
-      <div class="stage now"><div class="pt"></div><h4>Test</h4><p>Intern en met operators uittesten en bijschaven.</p><div class="who"><span>AXIS</span><span>METRON</span><span>HOROS</span></div></div>
-      <div class="stage now"><div class="pt"></div><h4>Live testing</h4><p>Draaien op echte evenementen, onder echte druk.</p><div class="who"><span class="f">CHRONOS</span><span class="f">BIFROST</span><span class="f">IRIS</span></div></div>
-      <div class="stage"><div class="pt"></div><h4>Release</h4><p>Beschikbaar voor andere producties en operators.</p></div>
+{argus_stages()}
     </div>
     <a class="link-arrow reveal" href="argus-roadmap.html" style="margin-top:28px">Volledige roadmap en updates</a>
   </div>
@@ -918,7 +937,7 @@ def argus():
     {cue_head('Q8', 'De werkplaats', 'Nieuw in ontwikkeling')}
     <div class="intro-line">
       <h2 class="title reveal">Wat er nog<br><em>aan komt.</em></h2>
-      <p class="lead reveal">Zeven nieuwe tools, van een kluis voor showfiles tot volgspots die zelf volgen. Elk ontstaan uit een probleem dat we op de vloer tegenkwamen.</p>
+      <p class="lead reveal">Acht nieuwe tools, van een kluis voor showfiles tot volgspots die zelf volgen. Elk ontstaan uit een probleem dat we op de vloer tegenkwamen.</p>
     </div>
     <div class="acards">{argus_cards()}
     </div>
@@ -964,6 +983,8 @@ TOOL_PAGE = {
                  ['Programmeurs met veel shows', 'Bedrijven met meerdere operators', 'Iedereen die ooit de verkeerde showfile laadde']),
     'kanon': ('argus-kanon.html', 'Op wat voor podium of locatie wil je testen?', 'bijv. theater, tent of buitenpodium',
               ['Lichtoperators zonder volgspotter', 'Theater, muziek en presentaties', 'Producties met één artiest in de spot']),
+    'cerberus': ('argus-cerberus.html', 'Hoe ziet je productienetwerk eruit?', 'bijv. twee tafels, 4 nodes en een LED-processor',
+                 ['Lichtoperators en programmeurs', 'Productietechnici en netwerkbeheer', 'Producties waar uitval geen optie is']),
     'iris': ('argus-iris.html', 'Welke Stream Deck en Resolume-versie gebruik je?', 'bijv. Stream Deck XL, Resolume Arena 7',
              ['VJ’s en video-operators', 'Resolume-gebruikers met een Stream Deck', 'Shows waar snel schakelen telt']),
 }

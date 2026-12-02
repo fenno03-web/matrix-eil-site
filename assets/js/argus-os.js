@@ -95,23 +95,19 @@
     ['pr', 'argus --status'],
     ['di', 'ARGUS Systems · software branch of MATRIX E.I.L.'],
     ['di', 'hundred eyes loaded .......................... 100/100'],
-    ['ok', '[ FIELD ] CHRONOS  alpha · running on real productions'],
-    ['ok', '[ LIVE ] BIFROST   console bridge · Heimdall AI'],
-    ['ok', '[ LIVE ] IRIS      Stream Deck ⇄ Resolume'],
-    ['wa', '[ TEST ] AXIS · METRON · HOROS'],
-    ['wa', '[ BUILD ] VISUAL INTELLIGENCE · TREEHOUSE · TARTARUS · KANON'],
-    ['di', '[ IDEA ] HYPERION'],
+    ['ok', '[ BETA ] METRON    sign-up open'],
+    ['ok', '[ LIVE ] CHRONOS · BIFROST · IRIS · KANON · TREEHOUSE'],
+    ['wa', '[ TEST ] AXIS · HOROS · CERBERUS'],
+    ['wa', '[ BUILD ] HYPERION · VISUAL INTELLIGENCE · TARTARUS'],
     ['pr', 'watcher active. type help for commands.'],
   ] : [
     ['pr', 'argus --status'],
     ['di', 'ARGUS Systems · softwaretak van MATRIX E.I.L.'],
     ['di', 'honderd ogen geladen ......................... 100/100'],
-    ['ok', '[ VELD ] CHRONOS   alpha · draait op echte producties'],
-    ['ok', '[ LIVE ] BIFROST   console bridge · Heimdall AI'],
-    ['ok', '[ LIVE ] IRIS      Stream Deck ⇄ Resolume'],
-    ['wa', '[ TEST ] AXIS · METRON · HOROS'],
-    ['wa', '[ BOUW ] VISUAL INTELLIGENCE · TREEHOUSE · TARTARUS · KANON'],
-    ['di', '[ IDEE ] HYPERION'],
+    ['ok', '[ BETA ] METRON    aanmelding open'],
+    ['ok', '[ LIVE ] CHRONOS · BIFROST · IRIS · KANON · TREEHOUSE'],
+    ['wa', '[ TEST ] AXIS · HOROS · CERBERUS'],
+    ['wa', '[ BOUW ] HYPERION · VISUAL INTELLIGENCE · TARTARUS'],
     ['pr', 'wachter actief. typ help voor commando’s.'],
   ];
   const HELP = (EN || DE) ? [
@@ -498,6 +494,37 @@
         ctx.strokeStyle = 'rgba(63,216,238,.4)'; ctx.strokeRect(4, 4, W - 8, H - 8);
         ctx.fillStyle = '#ff4d4d'; ctx.globalAlpha = t % 60 < 30 ? 1 : .2; ctx.beginPath(); ctx.arc(W - 18, 18, 4, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
       });
+    },
+
+    // CERBERUS: drie koppen bewaken apparaten, data en netwerk; één node laat een steek vallen
+    cerberus(body, w) {
+      const list = body.querySelector('.ce-list'), st = body.querySelector('.ce-st');
+      const nN = body.querySelector('.ce-n'), nD = body.querySelector('.ce-d'), nW = body.querySelector('.ce-w');
+      const DEV = [
+        [T('Lichttafel main', 'Lighting desk main', 'Lichtpult Main'), '10.0.0.10'], [T('Lichttafel backup', 'Lighting desk backup', 'Lichtpult Backup'), '10.0.0.11'],
+        ['Node 1 · FOH', '10.0.0.21'], ['Node 2 · stage L', '10.0.0.22'], ['Node 3 · stage R', '10.0.0.23'],
+        [T('LED-processor', 'LED processor', 'LED-Prozessor'), '10.0.0.40'], ['Mediaserver', '10.0.0.50'],
+      ];
+      let timers = [];
+      const run = () => {
+        timers.forEach(clearTimeout); timers = [];
+        list.innerHTML = ''; st.textContent = T('Controleren…', 'Checking…', 'Prüfe…');
+        nN.textContent = nD.textContent = nW.textContent = '—';
+        const bad = 2 + Math.floor(Math.random() * 3);
+        DEV.forEach((d, i) => timers.push(setTimeout(() => {
+          const li = document.createElement('li'), ok = i !== bad;
+          li.className = ok ? 'ok' : 'warn';
+          li.innerHTML = `<span>${d[0]}</span><code>${d[1]}</code><b>${ok ? (0.3 + Math.random()).toFixed(1).replace('.', ',') + ' ms' : T('geen data', 'no data', 'keine Daten')}</b>`;
+          list.appendChild(li); nN.textContent = `${i + 1}/${DEV.length}`;
+        }, (still ? 0 : 220) * i)));
+        timers.push(setTimeout(() => {
+          nD.textContent = T('1 melding', '1 alert', '1 Meldung'); nD.className = 'ce-d warn'; nW.textContent = 'OK'; nW.className = 'ce-w ok';
+          st.textContent = T(`${DEV[bad][0]} stuurt geen data`, `${DEV[bad][0]} is sending no data`, `${DEV[bad][0]} sendet keine Daten`);
+        }, (still ? 0 : 220) * DEV.length + 300));
+      };
+      body.querySelector('.ce-go').addEventListener('click', run);
+      w._stop.push(() => timers.forEach(clearTimeout));
+      run();
     },
 
     // IRIS: knoppen met live thumbnails, en het beeld wisselt direct
