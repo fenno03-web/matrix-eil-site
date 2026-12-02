@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/style.css?v=f223eb3f">
+<link rel="stylesheet" href="../assets/css/style.css?v=6362162d">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "@id": "https://matrixeil.nl/#matrix", "name": "MATRIX E.I.L.", "url": "https://matrixeil.nl/", "logo": "https://matrixeil.nl/assets/img/logo-matrix.png", "image": "https://matrixeil.nl/assets/img/hero.jpg", "description": "Bühnen- &amp; Lichtdesign, lichtprogrammering en live operation, VJ &amp; Visual Content en LED-infrastructuur voor festivals en evenementen.", "email": "info@matrixeventsupport.nl", "telephone": "+31630971404", "areaServed": {"@type": "Country", "name": "Nederland"}, "sameAs": ["https://www.instagram.com/matrix.eil/"], "knowsAbout": ["Lichtontwerp", "Stage design", "Lichtprogrammering", "Live operation", "VJ", "Visual content", "LED-schermen"]}</script>
 </head>
 <body class="home">
@@ -284,7 +284,7 @@
       <div class="reveal">
         <h2 class="title">Hundert Augen<br>auf <em>der Show.</em></h2>
         <p>ARGUS Systems ist der Software-Zweig von MATRIX, benannt nach Argus Panoptes, dem Wächter mit hundert Augen. Elf Tools für Licht, Video und Produktion, gebaut auf dem Floor und getestet, wo es zählt: live, im Feld.</p>
-        <div class="chips"><span>CHRONOS</span><span>BIFROST</span><span>IRIS</span><span class="t">AXIS</span><span class="t">METRON</span><span class="t">HOROS</span><span class="t">KANON</span><span class="t">+4</span></div>
+        <div class="chips"><span>CHRONOS</span><span>BIFROST</span><span>IRIS</span><span class="t">AXIS</span><a class="t beta" href="../argus-metron-beta.html">METRON · BETA</a><span class="t">HOROS</span><span class="t">KANON</span><span class="t">+4</span></div>
         <a class="btn" href="../argus.html">Regieraum öffnen</a>
       </div>
     </div>
@@ -309,6 +309,20 @@
   </div>
 </section>
 </main>
+<aside class="mt-sig" id="metron-signal" aria-label="ARGUS Metron beta" hidden>
+  <div class="mt-scan" aria-hidden="true"></div>
+  <div class="mt-top"><span class="mt-live"><i></i>Eingehendes Signal</span><span class="mt-src">PRO DJ LINK</span>
+    <button class="mt-x" type="button" aria-label="Minimieren">×</button></div>
+  <div class="mt-body">
+    <div class="mt-id"><img src="../assets/img/argus/metron-logo.png" alt="ARGUS Metron" width="891" height="414" loading="lazy"><span class="mt-state">Beta offen</span></div>
+    <div class="mt-bpm" aria-hidden="true"><span class="mt-v">000.0</span><small>BPM · <b class="mt-lock">sucht</b></small></div>
+  </div>
+  <div class="mt-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <p class="mt-h">Das Tempo des DJs, <em>automatisch im Lichtpult.</em></p>
+  <p class="mt-p">Teste METRON als Erste:r. Für grandMA3 und Chimp, auf Windows und Mac.</p>
+  <a class="btn fill mt-go" href="../en/argus-metron-beta.html">Zur Beta anmelden</a>
+</aside>
+<button class="mt-pill" type="button" hidden aria-controls="metron-signal" aria-expanded="false"><i aria-hidden="true"></i><span>METRON</span><b>beta</b></button>
 <footer class="site-footer">
   <div class="wrap">
     <div class="eoc">Ende der Cueliste · danke fürs Zuschauen</div>
@@ -347,5 +361,6 @@
 </footer>
 <button class="to-top" aria-label="Nach oben"><svg viewBox="0 0 54 54" aria-hidden="true"><circle class="track" cx="27" cy="27" r="25"/><circle class="bar" cx="27" cy="27" r="25"/></svg><span aria-hidden="true">↑</span></button>
 <script src="../assets/js/main.js?v=dd3a99e9"></script>
+<script src="../assets/js/metron-signal.js?v=3c1f2664"></script>
 </body>
 </html>
