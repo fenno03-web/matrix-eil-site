@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=6362162d">
+<link rel="stylesheet" href="assets/css/style.css?v=a6e9b214">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "@id": "https://matrixeil.nl/#matrix", "name": "MATRIX E.I.L.", "url": "https://matrixeil.nl/", "logo": "https://matrixeil.nl/assets/img/logo-matrix.png", "image": "https://matrixeil.nl/assets/img/hero.jpg", "description": "Stage- en lichtontwerp, lichtprogrammering en live operation, VJ en visual content en LED-infrastructuur voor festivals en evenementen.", "email": "info@matrixeventsupport.nl", "telephone": "+31630971404", "areaServed": {"@type": "Country", "name": "Nederland"}, "sameAs": ["https://www.instagram.com/matrix.eil/"], "knowsAbout": ["Lichtontwerp", "Stage design", "Lichtprogrammering", "Live operation", "VJ", "Visual content", "LED-schermen"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Carnaval Radio", "description": "Carnaval Radio: VJ · Programming · Live operation (licht). For Heijnens Audio - Light - Vision. Een project van MATRIX E.I.L.", "image": "https://matrixeil.nl/assets/img/proj/carnaval-radio/cover.jpg", "creator": {"@id": "https://matrixeil.nl/#matrix"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://matrixeil.nl/"}, {"@type": "ListItem", "position": 2, "name": "Projecten", "item": "https://matrixeil.nl/projecten.html"}, {"@type": "ListItem", "position": 3, "name": "Carnaval Radio", "item": "https://matrixeil.nl/project-carnaval-radio.html"}]}</script>
@@ -73,6 +73,7 @@
 <section class="contact-block" id="contact" data-cue="Q4" data-cue-name="Contact">
   <div class="wrap">
     <div class="cue-head reveal"><span class="q">Q4</span><span class="nm">Contact</span><span class="ln"></span><span class="tc">Standby for your call</span></div>
+    <div class="cb-grid">
     <div class="reveal">
       <div class="standby-line">Standby</div>
       <h2 class="display">Plan je volgende<br><em>editie met ons.</em></h2>
@@ -83,6 +84,32 @@
         <a href="mailto:info@matrixeventsupport.nl">info@matrixeventsupport.nl</a>
         <a class="ig" href="https://www.instagram.com/matrix.eil/" target="_blank" rel="noopener">Instagram · @matrix.eil</a>
       </div>
+    </div>
+    <div class="cf-wrap reveal">
+      <form class="cf" data-lang="nl" novalidate>
+        <div class="mb-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="cf-row">
+          <label><span>Naam</span><input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
+          <label><span>E-mail</span><input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+        </div>
+        <div class="cf-row">
+          <label><span>Organisatie <em>optioneel</em></span><input name="organisation" maxlength="160" autocomplete="organization"></label>
+          <label><span>Telefoon <em>optioneel</em></span><input type="tel" name="phone" maxlength="40" autocomplete="tel"></label>
+        </div>
+        <div class="cf-row">
+          <label><span>Waarvoor?</span><select name="event_type"><option value="">Kies</option><option>Festival</option><option>Evenement</option><option>Carnaval</option><option>Vereniging of jubileum</option><option>Bedrijfsevent</option><option>Samenwerking (techbedrijf)</option><option>ARGUS</option><option>Anders</option></select></label>
+          <label><span>Datum <em>optioneel</em></span><input name="event_date" maxlength="60" placeholder="bijv. juni 2027"></label>
+        </div>
+        <label><span>Bericht</span><textarea name="message" rows="4" required maxlength="4000" placeholder="Waar werk je aan, en waar kunnen we helpen?"></textarea></label>
+        <p class="cf-note">We gebruiken je gegevens alleen om te reageren (<a href="privacy.html">privacy</a>).</p>
+        <button class="btn fill" type="submit">Verstuur bericht</button>
+        <p class="cf-msg" role="alert" aria-live="assertive"></p>
+      </form>
+      <div class="cf-thanks" hidden tabindex="-1">
+        <h3>Bericht ontvangen.</h3>
+        <p>Je krijgt een bevestiging per mail. We reageren meestal binnen een werkdag.</p>
+      </div>
+    </div>
     </div>
   </div>
 </section>
@@ -102,7 +129,7 @@
       </div>
       <div>
         <h4>Pagina's</h4>
-        <ul><li><a href="projecten.html">Projecten</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li></ul>
+        <ul><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
@@ -125,5 +152,6 @@
 </footer>
 <button class="to-top" aria-label="Terug naar boven"><svg viewBox="0 0 54 54" aria-hidden="true"><circle class="track" cx="27" cy="27" r="25"/><circle class="bar" cx="27" cy="27" r="25"/></svg><span aria-hidden="true">↑</span></button>
 <script src="assets/js/main.js?v=dd3a99e9"></script>
+<script src="assets/js/contact.js?v=f169e9e5" defer></script>
 </body>
 </html>
