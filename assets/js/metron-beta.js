@@ -60,6 +60,7 @@
       });
       const json = await res.json().catch(() => ({}));
       if (json.ok === true) {
+        try { localStorage.setItem('argus.metron.signal', 'done'); } catch (e) { /* geen opslag */ }
         form.hidden = true;
         thanks.hidden = false;
         thanks.focus({ preventScroll: true });

@@ -430,7 +430,7 @@ def home():
       <div class="reveal">
         <h2 class="title">Honderd ogen<br>op <em>de show.</em></h2>
         <p>ARGUS Systems is de softwaretak van MATRIX, vernoemd naar Argus Panoptes, de wachter met honderd ogen. Elf tools voor licht, video en productie, gebouwd op de vloer en getest waar het telt: live, in het veld.</p>
-        <div class="chips"><span>CHRONOS</span><span>BIFROST</span><span>IRIS</span><span class="t">AXIS</span><span class="t">METRON</span><span class="t">HOROS</span><span class="t">KANON</span><span class="t">+4</span></div>
+        <div class="chips"><span>CHRONOS</span><span>BIFROST</span><span>IRIS</span><span class="t">AXIS</span><a class="t beta" href="argus-metron-beta.html">METRON · BETA</a><span class="t">HOROS</span><span class="t">KANON</span><span class="t">+4</span></div>
         <a class="btn" href="argus.html">Open de regiekamer</a>
       </div>
     </div>
@@ -440,7 +440,29 @@ def home():
 
 {contact_block('Q6')}
 </main>
-{footer()}'''
+{metron_signal()}
+{footer(chr(10) + '<script src="assets/js/metron-signal.js?v=' + ver('assets/js/metron-signal.js') + '"></script>')}'''
+
+
+def metron_signal():
+    """Inschuivend ARGUS-signaal op de home dat naar de METRON beta-aanmelding wijst (gedrag: assets/js/metron-signal.js)."""
+    def L(nl, en, de):
+        return {'en': en, 'de': de}.get(LANG, nl)
+    href = 'en/' + METRON_BETA if LANG == 'de' else METRON_BETA
+    return f'''<aside class="mt-sig" id="metron-signal" aria-label="ARGUS Metron beta" hidden>
+  <div class="mt-scan" aria-hidden="true"></div>
+  <div class="mt-top"><span class="mt-live"><i></i>{L('Inkomend signaal', 'Incoming signal', 'Eingehendes Signal')}</span><span class="mt-src">PRO DJ LINK</span>
+    <button class="mt-x" type="button" aria-label="{L('Verkleinen', 'Minimise', 'Minimieren')}">×</button></div>
+  <div class="mt-body">
+    <div class="mt-id"><img src="assets/img/argus/metron-logo.png" alt="ARGUS Metron" width="891" height="414" loading="lazy"><span class="mt-state">{L('Beta open', 'Beta open', 'Beta offen')}</span></div>
+    <div class="mt-bpm" aria-hidden="true"><span class="mt-v">000.0</span><small>BPM · <b class="mt-lock">{L('zoeken', 'syncing', 'sucht')}</b></small></div>
+  </div>
+  <div class="mt-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <p class="mt-h">{L('Het tempo van de DJ, <em>automatisch in je lichttafel.</em>', 'The DJ’s tempo, <em>straight into your console.</em>', 'Das Tempo des DJs, <em>automatisch im Lichtpult.</em>')}</p>
+  <p class="mt-p">{L('Test METRON als eerste. Voor grandMA3 en Chimp, op Windows en Mac.', 'Test METRON first. For grandMA3 and Chimp, on Windows and Mac.', 'Teste METRON als Erste:r. Für grandMA3 und Chimp, auf Windows und Mac.')}</p>
+  <a class="btn fill mt-go" href="{href}">{L('Meld je aan voor de beta', 'Join the beta', 'Zur Beta anmelden')}</a>
+</aside>
+<button class="mt-pill" type="button" hidden aria-controls="metron-signal" aria-expanded="false"><i aria-hidden="true"></i><span>METRON</span><b>beta</b></button>'''
 
 
 # ---------------------------------------------------------------- Projecten
