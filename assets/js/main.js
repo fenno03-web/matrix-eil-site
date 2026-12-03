@@ -717,3 +717,29 @@ if (finePointer && !reduce) {
   box.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
   go(0);
 })();
+
+// Vanavond live: op een showdag uit de agenda staat er een balk onder de kop
+(() => {
+  const el = document.getElementById('agenda-data');
+  if (!el) return;
+  let list = [];
+  try { list = JSON.parse(el.textContent); } catch (e) { return; }
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const now = new Date(), today = iso(now), tom = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  const on = list.find(a => a[0] <= today && today <= a[1]);
+  const next = !on && list.find(a => a[0] === tom);
+  const a = on || next;
+  if (!a) return;
+  const key = 'tonight:' + a[0] + a[2];
+  try { if (sessionStorage.getItem(key)) return; } catch (e) { /* geen opslag */ }
+  const late = now.getHours() >= 17;
+  const label = on ? (late ? T('Vanavond live', 'Live tonight', 'Heute Abend live') : T('Vandaag op de vloer', 'On the floor today', 'Heute vor Ort'))
+    : T('Morgen op de vloer', 'On the floor tomorrow', 'Morgen vor Ort');
+  const bar = document.createElement('div');
+  bar.className = 'tonight' + (on ? ' on' : '');
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  bar.innerHTML = `<a href="agenda.html"><i></i><span>${label}</span><b>${esc(a[2])}</b><em>${esc(a[3])}</em></a><button type="button" aria-label="${T('Sluiten', 'Close', 'Schließen')}">×</button>`;
+  bar.querySelector('button').addEventListener('click', () => { bar.remove(); try { sessionStorage.setItem(key, '1'); } catch (e) { /* geen opslag */ } });
+  document.body.appendChild(bar);
+  requestAnimationFrame(() => bar.classList.add('in'));
+})();
