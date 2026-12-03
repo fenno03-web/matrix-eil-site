@@ -28,7 +28,7 @@ LANG = 'nl'
 # Vertaalde pagina's: NL-bestand -> (Engels, Duits). De rest van de site blijft Nederlands.
 I18N = {'index.html': ('index.html', 'index.html'), 'diensten.html': ('services.html', 'leistungen.html'),
         'projecten.html': ('projects.html', 'projekte.html'), 'operators.html': ('operators.html', 'operators.html'),
-        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html')}
+        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html')}
 LANGS = ('nl', 'en', 'de')
 LOCALE = {'nl': 'nl_NL', 'en': 'en_GB', 'de': 'de_DE'}
 
@@ -147,6 +147,17 @@ def header(current):
 </header>'''
 
 
+def agenda_json():
+    """Komende shows als JSON voor 'Vanavond live' (main.js toont een balk op de showdag zelf)."""
+    import datetime as _dt
+    from src.agenda import AGENDA as _AG
+    today = _dt.date.today().isoformat()
+    up = [[a[0], a[1] or a[0], a[2], a[3]] for a in _AG if (a[1] or a[0]) >= today]
+    if not up:
+        return ''
+    return '<script type="application/json" id="agenda-data">' + json.dumps(up, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
+
 def footer(extra_js=''):
     return f'''<footer class="site-footer">
   <div class="wrap">
@@ -163,7 +174,7 @@ def footer(extra_js=''):
       </div>
       <div>
         <h4>Pagina's</h4>
-        <ul><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
+        <ul><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
@@ -185,6 +196,7 @@ def footer(extra_js=''):
   </div>
 </footer>
 <button class="to-top" aria-label="Terug naar boven"><svg viewBox="0 0 54 54" aria-hidden="true"><circle class="track" cx="27" cy="27" r="25"/><circle class="bar" cx="27" cy="27" r="25"/></svg><span aria-hidden="true">↑</span></button>
+{agenda_json()}
 <script src="assets/js/main.js?v={ver('assets/js/main.js')}"></script>
 <script src="assets/js/contact.js?v={ver('assets/js/contact.js')}" defer></script>{extra_js}
 </body>
@@ -219,7 +231,120 @@ def contact_block(q='Q6'):
 </section>'''
 
 
+from src.places import PLACES, SHOW_PLACE
+from src import nl_map
+
+
+def _years(y):
+    """'2024–2026' -> ['2024', '2025', '2026']"""
+    parts = [int(x) for x in y.replace('-', '–').split('–') if x.strip().isdigit()]
+    return [str(v) for v in range(parts[0], parts[-1] + 1)] if parts else []
+
+
+def show_map(q):
+    """Kaart met alle shows uit het showlog waarvan de plaats bekend is (src/places.py)."""
+    import html as _h
+    by = {}
+    for y, show, role, client, slug in SHOWLOG:
+        key = next((v for k, v in SHOW_PLACE.items() if show.startswith(k)), None)
+        if key:
+            by.setdefault(key, []).append({'y': _years(y), 'yl': y, 's': show, 'r': role})
+    pts = {k: nl_map.proj(PLACES[k][1], PLACES[k][2]) for k in by}
+    xs = [p[0] for p in pts.values()]; ys = [p[1] for p in pts.values()]
+    pad = 70
+    x0, x1, y0, y1 = min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
+    w, h = x1 - x0, y1 - y0
+    if w / h < 1.1:
+        grow = h * 1.1 - w; x0 -= grow / 2; w += grow
+    else:
+        grow = w / 1.1 - h; y0 -= grow / 2; h += grow
+    years = sorted({v for items in by.values() for it in items for v in it['y']})
+    south = [k for k in by if PLACES[k][1] < 51.0]
+    zx = [pts[k][0] for k in south]; zy = [pts[k][1] for k in south]
+    zp = 22
+    zx0, zy0, zw, zh = min(zx) - zp, min(zy) - zp, max(zx) - min(zx) + 2 * zp + 40, max(zy) - min(zy) + 2 * zp
+    if zw / zh < 1.1:
+        g2 = zh * 1.1 - zw; zx0 -= g2 / 2; zw += g2
+    else:
+        g2 = zw / 1.1 - zh; zy0 -= g2 / 2; zh += g2
+    pins = ''
+    for k, items in sorted(by.items(), key=lambda kv: -pts[kv[0]][1]):
+        x, y = pts[k]
+        r = 4 + 2.2 * len(items) ** .5
+        data = _h.escape(json.dumps(items, ensure_ascii=False))
+        pins += f'''<g class="mp-pin{' cl' if k in south else ''}" data-place="{PLACES[k][0]}" data-shows="{data}" data-x="{x}" data-y="{y}" transform="translate({x},{y})" tabindex="0" role="button" aria-label="{PLACES[k][0]}: {len(items)} shows">
+        <circle class="mp-halo" r="{r * 2:.1f}"/><circle class="mp-dot" r="{r:.1f}"/><text x="{r + 6:.1f}" y="4">{PLACES[k][0]}</text></g>'''
+    total = sum(len(v) for v in by.values())
+    ybtn = ''.join(f'<button type="button" data-y="{y}">{y}</button>' for y in years)
+    return f'''<section class="section show-map" data-cue="{q}" data-cue-name="{L3('Op de kaart', 'On the map', 'Auf der Karte')}">
+  <div class="wrap">
+    {cue_head(q, L3('Op de kaart', 'On the map', 'Auf der Karte'), L3('Waar we draaiden', 'Where we ran shows', 'Wo wir Shows gefahren haben'))}
+    <div class="mp-grid">
+      <div class="mp-copy reveal">
+        <h2 class="title">{L3('Van Gulpen<br><em>tot Pinkpop.</em>', 'From Gulpen<br><em>to Pinkpop.</em>', 'Von Gulpen<br><em>bis Pinkpop.</em>')}</h2>
+        <p class="lead">{L3('Elke stip is een plek waar we achter de tafel stonden. Klik op een stip, of druk op GO en loop de jaren door.', 'Every dot is a place where we stood behind the desk. Click a dot, or press GO and run through the years.', 'Jeder Punkt ist ein Ort, an dem wir am Pult standen. Klick auf einen Punkt oder drück GO und geh die Jahre durch.')}</p>
+        <div class="mp-years" role="group" aria-label="{L3('Jaar', 'Year', 'Jahr')}"><button type="button" class="on" data-y="">{L3('Alles', 'All', 'Alle')}</button>{ybtn}<button type="button" class="mp-go">GO</button></div>
+        <div class="mp-info" aria-live="polite"><p class="mp-hint">{L3(f'{total} shows op {len(by)} plekken. Kies een stip.', f'{total} shows in {len(by)} places. Pick a dot.', f'{total} Shows an {len(by)} Orten. Wähl einen Punkt.')}</p></div>
+      </div>
+      <div class="mp-map reveal">
+        <button type="button" class="mp-zoom">{L3('Zoom op Zuid-Limburg', 'Zoom into South Limburg', 'Auf Süd-Limburg zoomen')}</button>
+        <svg viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" data-full="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" data-zoom="{zx0:.0f} {zy0:.0f} {zw:.0f} {zh:.0f}" role="img" aria-label="{L3('Kaart met de plekken waar MATRIX shows draaide', 'Map of places where MATRIX ran shows', 'Karte der Orte, an denen MATRIX Shows gefahren hat')}">
+          <defs><pattern id="mp-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="rgba(239,233,223,.16)"/></pattern></defs>
+          <path class="mp-land mp-de" d="{nl_map.DE}"/><path class="mp-land mp-be" d="{nl_map.BE}"/>
+          <path class="mp-land mp-nl" d="{nl_map.NL}"/><path class="mp-nl-dots" d="{nl_map.NL}" fill="url(#mp-dots)"/>
+          {pins}
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>'''
+
+
 DESK_PAGE = 'lichttafel.html'
+QUIZ_PAGE = 'raad-de-show.html'
+
+
+def quiz_page():
+    """Raad de show: een foto, langzaam onthuld door een volgspot, en vier namen."""
+    import html as _h
+    data = []
+    for slug, t, meta, role, client, single in PROJECTS:
+        if slug not in SETS or len(SETS[slug]) < 3:
+            continue
+        data.append({'t': _h.unescape(t), 'href': f'project-{slug}.html', 'role': _h.unescape(role),
+                     'ph': [f'assets/img/proj/{slug}/{f}' for f, _, _ in SETS[slug]]})
+    blob = _h.escape(json.dumps(data, ensure_ascii=False))
+    title = L3('Raad de show | MATRIX E.I.L.', 'Guess the show | MATRIX E.I.L.', 'Errate die Show | MATRIX E.I.L.')
+    desc = L3('Een volgspot onthult langzaam een foto van een van onze shows. Hoe sneller je hem raadt, hoe meer punten. Tien rondes.',
+              'A followspot slowly reveals a photo from one of our shows. The faster you guess, the more points. Ten rounds.',
+              'Ein Verfolger enthüllt langsam ein Foto einer unserer Shows. Je schneller du sie errätst, desto mehr Punkte. Zehn Runden.')
+    return f'''{head(title, desc, 'assets/img/proj/snakepit/cover.jpg')}
+<body class="quiz-page">
+{header(QUIZ_PAGE)}
+<main>
+<section class="section page-top qz" data-cue="Q1" data-cue-name="{L3('Raad de show', 'Guess the show', 'Errate die Show')}" data-quiz="{blob}">
+  <div class="wrap">
+    {cue_head('Q1', L3('Raad de show', 'Guess the show', 'Errate die Show'), L3('10 rondes', '10 rounds', '10 Runden'))}
+    <div class="intro-line">
+      <h1 class="title reveal">{L3('Raad<br><em>de show.</em>', 'Guess<br><em>the show.</em>', 'Errate<br><em>die Show.</em>')}</h1>
+      <p class="lead reveal">{L3('De volgspot onthult langzaam een foto van een van onze shows. Hoe eerder je het goede antwoord kiest, hoe meer punten.',
+                                 'The followspot slowly reveals a photo from one of our shows. The sooner you pick the right answer, the more points.',
+                                 'Der Verfolger enthüllt langsam ein Foto einer unserer Shows. Je früher du die richtige Antwort wählst, desto mehr Punkte.')}</p>
+    </div>
+    <div class="qz-game reveal">
+      <div class="qz-bar"><span class="qz-round">{L3('Ronde', 'Round', 'Runde')} <b>1</b> / 10</span><span class="qz-pts"><b>100</b> {L3('punten', 'points', 'Punkte')}</span><span class="qz-score">{L3('Score', 'Score', 'Punkte')} <b>0</b></span></div>
+      <div class="qz-stage"><img class="qz-img" alt=""><div class="qz-spot"></div>
+        <div class="qz-start"><button type="button" class="btn fill qz-go">GO</button><p>{L3('Klaar? Druk op GO.', 'Ready? Press GO.', 'Bereit? Drück GO.')}</p></div>
+        <div class="qz-end" hidden><p class="qz-rank"></p><h2 class="qz-final"></h2><p class="qz-line"></p>
+          <div class="btns"><button type="button" class="btn fill qz-again">{L3('Nog een keer', 'Play again', 'Nochmal')}</button><button type="button" class="btn qz-share">{L3('Deel je score', 'Share your score', 'Score teilen')}</button></div></div>
+      </div>
+      <div class="qz-opts"></div>
+      <p class="qz-result" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+</main>
+{footer(chr(10) + '<script src="assets/js/quiz.js?v=' + ver('assets/js/quiz.js') + '"></script>')}'''
 
 
 def desk_teaser(q):
@@ -489,6 +614,8 @@ def home():
   </div>
 </section>
 
+{show_map('Q2.5')}
+
 <section class="section" style="padding-top:0" data-cue="Q3" data-cue-name="Disciplines">
   <div class="wrap">
     {cue_head('Q3', 'Disciplines', '4 kanalen · 1 beeld')}
@@ -563,7 +690,7 @@ def home():
 {contact_block('Q7')}
 </main>
 {metron_signal()}
-{footer(chr(10) + '<script src="assets/js/metron-signal.js?v=' + ver('assets/js/metron-signal.js') + '"></script>')}'''
+{footer(chr(10) + '<script src="assets/js/metron-signal.js?v=' + ver('assets/js/metron-signal.js') + '"></script>' + chr(10) + '<script src="assets/js/showmap.js?v=' + ver('assets/js/showmap.js') + '"></script>')}'''
 
 
 def metron_signal():
@@ -2344,7 +2471,7 @@ def aanvraag():
 PAGES = {'index.html': home, 'diensten.html': diensten, 'projecten.html': projecten, 'over.html': over,
          'argus.html': argus, 'privacy.html': privacy, '404.html': not_found,
          'operators.html': operators, 'faq.html': faq, 'woordenlijst.html': woordenlijst,
-         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, DESK_PAGE: desk_page}
+         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page}
 for _s in STORIES:
     if _s not in {p[0] for p in PROJECTS}:
         PAGES[f'project-{_s}.html'] = (lambda k: lambda: story_page(k))(_s)
