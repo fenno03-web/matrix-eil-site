@@ -241,6 +241,9 @@ def _years(y):
     return [str(v) for v in range(parts[0], parts[-1] + 1)] if parts else []
 
 
+LABEL_LEFT = {'schijndel'}  # label links van de stip waar buren overlappen
+
+
 def show_map(q):
     """Kaart met alle shows uit het showlog waarvan de plaats bekend is (src/places.py)."""
     import html as _h
@@ -273,7 +276,7 @@ def show_map(q):
         r = 4 + 2.2 * len(items) ** .5
         data = _h.escape(json.dumps(items, ensure_ascii=False))
         pins += f'''<g class="mp-pin{' cl' if k in south else ''}" data-place="{PLACES[k][0]}" data-shows="{data}" data-x="{x}" data-y="{y}" transform="translate({x},{y})" tabindex="0" role="button" aria-label="{PLACES[k][0]}: {len(items)} shows">
-        <circle class="mp-halo" r="{r * 2:.1f}"/><circle class="mp-dot" r="{r:.1f}"/><text x="{r + 6:.1f}" y="4">{PLACES[k][0]}</text></g>'''
+        <circle class="mp-halo" r="{r * 2:.1f}"/><circle class="mp-dot" r="{r:.1f}"/><text x="{-(r + 6) if k in LABEL_LEFT else r + 6:.1f}" y="4"{' text-anchor="end"' if k in LABEL_LEFT else ''}>{PLACES[k][0]}</text></g>'''
     total = sum(len(v) for v in by.values())
     ybtn = ''.join(f'<button type="button" data-y="{y}">{y}</button>' for y in years)
     return f'''<section class="section show-map" data-cue="{q}" data-cue-name="{L3('Op de kaart', 'On the map', 'Auf der Karte')}">
