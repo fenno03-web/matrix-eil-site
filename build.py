@@ -284,7 +284,7 @@ def show_map(q):
     {cue_head(q, L3('Op de kaart', 'On the map', 'Auf der Karte'), L3('Waar we draaiden', 'Where we ran shows', 'Wo wir Shows gefahren haben'))}
     <div class="mp-grid">
       <div class="mp-copy reveal">
-        <h2 class="title">{L3('Van Gulpen<br><em>tot Pinkpop.</em>', 'From Gulpen<br><em>to Pinkpop.</em>', 'Von Gulpen<br><em>bis Pinkpop.</em>')}</h2>
+        <h2 class="title">{L3('Van Gulpen<br><em>tot Delft.</em>', 'From Gulpen<br><em>to Delft.</em>', 'Von Gulpen<br><em>bis Delft.</em>')}</h2>
         <p class="lead">{L3('Elke stip is een plek waar we achter de tafel stonden. Klik op een stip, of druk op GO en loop de jaren door.', 'Every dot is a place where we stood behind the desk. Click a dot, or press GO and run through the years.', 'Jeder Punkt ist ein Ort, an dem wir am Pult standen. Klick auf einen Punkt oder drück GO und geh die Jahre durch.')}</p>
         <div class="mp-years" role="group" aria-label="{L3('Jaar', 'Year', 'Jahr')}"><button type="button" class="on" data-y="">{L3('Alles', 'All', 'Alle')}</button>{ybtn}<button type="button" class="mp-go">GO</button></div>
         <div class="mp-info" aria-live="polite"><p class="mp-hint">{L3(f'{total} shows op {len(by)} plekken. Kies een stip.', f'{total} shows in {len(by)} places. Pick a dot.', f'{total} Shows an {len(by)} Orten. Wähl einen Punkt.')}</p></div>
