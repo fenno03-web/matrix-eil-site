@@ -28,7 +28,7 @@ LANG = 'nl'
 # Vertaalde pagina's: NL-bestand -> (Engels, Duits). De rest van de site blijft Nederlands.
 I18N = {'index.html': ('index.html', 'index.html'), 'diensten.html': ('services.html', 'leistungen.html'),
         'projecten.html': ('projects.html', 'projekte.html'), 'operators.html': ('operators.html', 'operators.html'),
-        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html'), 'waarom-matrix.html': ('why-matrix.html', 'warum-matrix.html')}
+        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html'), 'waarom-matrix.html': ('why-matrix.html', 'warum-matrix.html'), 'soundcheck.html': ('soundcheck.html', 'soundcheck.html')}
 LANGS = ('nl', 'en', 'de')
 LOCALE = {'nl': 'nl_NL', 'en': 'en_GB', 'de': 'de_DE'}
 
@@ -174,7 +174,7 @@ def footer(extra_js=''):
       </div>
       <div>
         <h4>Pagina's</h4>
-        <ul><li><a href="waarom-matrix.html">{L3("Waarom MATRIX", "Why MATRIX", "Warum MATRIX")}</a></li><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
+        <ul><li><a href="waarom-matrix.html">{L3("Waarom MATRIX", "Why MATRIX", "Warum MATRIX")}</a></li><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="soundcheck.html">Soundcheck</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
@@ -443,6 +443,97 @@ def why_page():
 {contact_block('Q3')}
 </main>
 {footer(chr(10) + '<script src="assets/js/why.js?v=' + ver('assets/js/why.js') + '"></script>')}'''
+
+
+SC_PAGE = 'soundcheck.html'
+
+
+def soundcheck_page():
+    """Soundcheck: situaties van de vloer. Hoe meer je antwoorden bij onze werkwijze passen, hoe meer je golf in fase komt met die van MATRIX."""
+    import html as _h
+    Q = [
+        (L3('Vijf minuten voor de headliner valt je DMX-lijn weg.', 'Five minutes before the headliner, your DMX line drops out.', 'Fünf Minuten vor dem Headliner fällt deine DMX-Leitung aus.'),
+         [(L3('Paniek. Alles herstarten.', 'Panic. Restart everything.', 'Panik. Alles neu starten.'), 0),
+          (L3('Rustig naar de reservelijn en de productie kort inlichten.', 'Calmly switch to the backup line and brief the production.', 'Ruhig auf die Reserveleitung und kurz die Produktion informieren.'), 3),
+          (L3('Wachten tot de techniek het oplost.', 'Wait for the tech crew to sort it out.', 'Warten, bis die Technik es löst.'), 1)]),
+        (L3('Je krijgt een rigplot dat precies lijkt op die van de vorige drie feesten.', 'You get a rig plot that looks exactly like the last three parties.', 'Du bekommst einen Rigplot, der genau wie die letzten drei Feste aussieht.'),
+         [(L3('Kopiëren. Scheelt tijd.', 'Copy it. Saves time.', 'Kopieren. Spart Zeit.'), 1),
+          (L3('Eerst kijken of het bij deze plek en dit publiek past.', 'First check whether it fits this venue and this crowd.', 'Erst prüfen, ob es zu diesem Ort und diesem Publikum passt.'), 3),
+          (L3('Er nog meer fixtures bij zetten.', 'Add even more fixtures.', 'Noch mehr Scheinwerfer dazu.'), 0)]),
+        (L3('De showfile.', 'The showfile.', 'Das Showfile.'),
+         [(L3('Op de dag zelf programmeren, dan voel je de sfeer.', 'Program it on the day, so you feel the vibe.', 'Am Tag selbst programmieren, dann spürst du die Stimmung.'), 0),
+          (L3('Vooraf in 3D voorbereiden en op locatie alleen nog focussen.', 'Prepare it in 3D beforehand and only focus on site.', 'Vorab in 3D vorbereiten und vor Ort nur noch fokussieren.'), 3),
+          (L3('Eén standaardfile voor alles.', 'One standard file for everything.', 'Ein Standardfile für alles.'), 1)]),
+        (L3('De artiest wil tijdens de set iets anders dan afgesproken.', 'The artist wants something different from what was agreed, mid-set.', 'Der Artist will mitten im Set etwas anderes als abgesprochen.'),
+         [(L3('Nee. Zo staat het niet in de rider.', 'No. That is not what the rider says.', 'Nein. So steht es nicht im Rider.'), 0),
+          (L3('Kijken wat kan, in overleg en zonder de show in gevaar te brengen.', 'See what is possible, in consultation and without putting the show at risk.', 'Schauen, was geht, in Absprache und ohne die Show zu gefährden.'), 3),
+          (L3('Gewoon doen wat hij wil.', 'Just do whatever they want.', 'Einfach machen, was er will.'), 1)]),
+        (L3('Een collega heeft een heel ander idee over het ontwerp.', 'A colleague has a completely different idea about the design.', 'Ein Kollege hat eine ganz andere Idee zum Design.'),
+         [(L3('Mijn ontwerp. Klaar.', 'My design. Done.', 'Mein Design. Fertig.'), 0),
+          (L3('Het gesprek aangaan. Een andere vraag brengt het ontwerp vaak verder.', 'Have the conversation. A different question often takes the design further.', 'Das Gespräch suchen. Eine andere Frage bringt das Design oft weiter.'), 3),
+          (L3('Zijn idee overnemen om gedoe te voorkomen.', 'Take their idea to avoid hassle.', 'Seine Idee übernehmen, um Stress zu vermeiden.'), 1)]),
+        (L3('Duisternis.', 'Darkness.', 'Dunkelheit.'),
+         [(L3('Zo weinig mogelijk. Het publiek wil licht.', 'As little as possible. The crowd wants light.', 'So wenig wie möglich. Das Publikum will Licht.'), 0),
+          (L3('Onderdeel van de show. Donker geeft de volgende beweging betekenis.', 'Part of the show. Darkness gives the next move its meaning.', 'Teil der Show. Dunkelheit gibt der nächsten Bewegung Bedeutung.'), 3),
+          (L3('Alleen tussen de acts.', 'Only between acts.', 'Nur zwischen den Acts.'), 1)]),
+        (L3('De drop komt.', 'The drop is coming.', 'Der Drop kommt.'),
+         [(L3('Elke keer alles aan: strobe en blinders.', 'Everything on, every time: strobes and blinders.', 'Jedes Mal alles an: Strobe und Blinder.'), 1),
+          (L3('Opbouwen naar het moment en het grote effect bewaren voor wanneer het telt.', 'Build towards the moment and save the big effect for when it counts.', 'Auf den Moment hinarbeiten und den großen Effekt für den richtigen Moment aufheben.'), 3),
+          (L3('Niks doen.', 'Do nothing.', 'Nichts tun.'), 0)]),
+        (L3('Drie uur ’s nachts. De show is klaar.', 'Three in the morning. The show is over.', 'Drei Uhr nachts. Die Show ist vorbei.'),
+         [(L3('Laptop dicht en naar huis.', 'Close the laptop and go home.', 'Laptop zu und nach Hause.'), 1),
+          (L3('Showfile opslaan, back-up maken en kort nagaan wat beter kan.', 'Save the showfile, make a backup and briefly review what could be better.', 'Showfile speichern, Backup machen und kurz überlegen, was besser geht.'), 3),
+          (L3('De rest laten afbreken.', 'Let the others strike the stage.', 'Die anderen abbauen lassen.'), 0)]),
+        (L3('Wat neem je mee, behalve je laptop?', 'What do you bring, apart from your laptop?', 'Was nimmst du mit, außer deinem Laptop?'),
+         [(L3('Niks.', 'Nothing.', 'Nichts.'), 0),
+          (L3('Reservekabels, een back-up van de showfile en iets te eten.', 'Spare cables, a backup of the showfile and something to eat.', 'Ersatzkabel, ein Backup vom Showfile und etwas zu essen.'), 3),
+          (L3('Een goed humeur. Dat is genoeg.', 'A good mood. That is enough.', 'Gute Laune. Das reicht.'), 1)]),
+    ]
+    blob = _h.escape(json.dumps([{'q': q, 'a': [{'t': t, 'p': p} for t, p in a]} for q, a in Q], ensure_ascii=False))
+    res = _h.escape(json.dumps({
+        'top': [L3('Op één lijn', 'In phase', 'In Phase'), L3('Je golf ligt over de onze. Zo werken wij ook. Sta jij achter de tafel als operator, programmeur of VJ? Laat van je horen.',
+                'Your wave sits right on ours. That is how we work too. Are you behind the desk as an operator, programmer or VJ? Get in touch.',
+                'Deine Welle liegt auf unserer. So arbeiten wir auch. Stehst du als Operator, Programmierer oder VJ am Pult? Melde dich.')],
+        'mid': [L3('Bijna in sync', 'Almost in sync', 'Fast synchron'), L3('Dichtbij. Een paar keuzes maken we anders, en daar praten we graag over.',
+                'Close. We would make a few choices differently, and we are happy to talk about them.',
+                'Nah dran. Ein paar Entscheidungen treffen wir anders, und darüber reden wir gern.')],
+        'low': [L3('Andere frequentie', 'Different frequency', 'Andere Frequenz'), L3('Onze golven lopen nog uit elkaar. Lees hoe wij werken, en doe de soundcheck daarna nog eens.',
+                'Our waves are still out of phase. Read how we work, then run the soundcheck again.',
+                'Unsere Wellen laufen noch auseinander. Lies, wie wir arbeiten, und mach den Soundcheck danach noch einmal.')],
+    }, ensure_ascii=False))
+    mail_subj = quote(L3('Soundcheck: op één lijn', 'Soundcheck: in phase', 'Soundcheck: in Phase'))
+    title = L3('Soundcheck: zitten we op één lijn? | MATRIX E.I.L.', 'Soundcheck: are we in phase? | MATRIX E.I.L.', 'Soundcheck: sind wir in Phase? | MATRIX E.I.L.')
+    desc = L3('Negen situaties van de vloer. Kies wat jij zou doen en zie of jouw golf in fase komt met die van MATRIX E.I.L. Voor operators, programmeurs en VJ’s.',
+              'Nine situations from the floor. Pick what you would do and see whether your wave comes into phase with MATRIX E.I.L. For operators, programmers and VJs.',
+              'Neun Situationen aus der Praxis. Wähle, was du tun würdest, und sieh, ob deine Welle mit MATRIX E.I.L. in Phase kommt. Für Operator, Programmierer und VJs.')
+    return f'''{head(title, desc)}
+<body class="page-svc sc-page">
+{header(SC_PAGE)}
+<main>
+<section class="section page-top sc" data-cue="Q1" data-cue-name="Soundcheck" data-q="{blob}" data-res="{res}">
+  <div class="wrap">
+    {cue_head('Q1', 'Soundcheck', L3('Voor crew', 'For crew', 'Für Crew'))}
+    <div class="intro-line">
+      <h1 class="title reveal">{L3('Zitten we<br><em>op één lijn?</em>', 'Are we<br><em>in phase?</em>', 'Sind wir<br><em>in Phase?</em>')}</h1>
+      <p class="lead reveal">{L3('Negen situaties van de vloer. Kies wat jij zou doen. Hoe meer je keuzes bij onze werkwijze passen, hoe meer jouw golf in fase komt met die van ons.',
+                                 'Nine situations from the floor. Pick what you would do. The more your choices match the way we work, the more your wave comes into phase with ours.',
+                                 'Neun Situationen aus der Praxis. Wähle, was du tun würdest. Je mehr deine Entscheidungen zu unserer Arbeitsweise passen, desto mehr kommt deine Welle mit unserer in Phase.')}</p>
+    </div>
+    <div class="sc-box reveal">
+      <div class="sc-scope"><canvas class="sc-wave" aria-hidden="true"></canvas>
+        <div class="sc-legend"><span class="m">MATRIX</span><span class="y">{L3('Jij', 'You', 'Du')}</span><span class="sc-phase">{L3('Fase', 'Phase', 'Phase')} <b>—</b></span></div></div>
+      <div class="sc-body">
+        <div class="sc-intro"><button type="button" class="btn fill sc-go">{L3('Start de soundcheck', 'Start the soundcheck', 'Soundcheck starten')}</button><p>{L3('Twee minuten. Geen goede of foute mensen, wel keuzes.', 'Two minutes. No right or wrong people, just choices.', 'Zwei Minuten. Keine richtigen oder falschen Menschen, nur Entscheidungen.')}</p></div>
+        <div class="sc-q" hidden><p class="sc-n"><span>CH</span> <b>01</b> / {len(Q):02d}</p><h2 class="sc-text"></h2><div class="sc-opts"></div></div>
+        <div class="sc-end" hidden><p class="sc-rank"></p><h2 class="sc-pct"></h2><p class="sc-line"></p>
+          <div class="btns sc-top-btns"><a class="btn fill" href="mailto:{MAIL}?subject={mail_subj}">{L3('Meld je aan', 'Get in touch', 'Melde dich')}</a><a class="btn" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></div>
+          <div class="btns"><a class="btn sc-read" href="over.html">{L3('Lees hoe wij werken', 'Read how we work', 'Lies, wie wir arbeiten')}</a><button type="button" class="btn sc-again">{L3('Nog een keer', 'Again', 'Nochmal')}</button><button type="button" class="btn sc-share">{L3('Deel je uitslag', 'Share your result', 'Ergebnis teilen')}</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+{footer(chr(10) + '<script src="assets/js/soundcheck.js?v=' + ver('assets/js/soundcheck.js') + '"></script>')}'''
 
 
 def desk_teaser(q):
@@ -2329,7 +2420,7 @@ def operators():
       <div class="reveal">
         <p class="lead">We werken graag met operators, programmeurs en VJ’s die hun vak verstaan en rustig blijven als het spannend wordt.</p>
         <p style="margin-top:18px;color:var(--muted)">Stuur een mail met wie je bent, op welke tafels en software je werkt, een paar shows die je draaide en waar je woont. Een showreel of Instagram helpt.</p>
-        <div class="btns" style="margin-top:26px"><a class="btn fill" href="mailto:{MAIL}?subject=Operator%20bij%20MATRIX">Meld je aan</a><a class="btn" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a></div>
+        <div class="btns" style="margin-top:26px"><a class="btn fill" href="mailto:{MAIL}?subject=Operator%20bij%20MATRIX">Meld je aan</a><a class="btn" href="{WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="soundcheck.html">{L3('Eerst de soundcheck', 'Take the soundcheck first', 'Erst der Soundcheck')} →</a></div>
       </div>
     </div>
   </div>
@@ -2692,7 +2783,7 @@ def aanvraag():
 PAGES = {'index.html': home, 'diensten.html': diensten, 'projecten.html': projecten, 'over.html': over,
          'argus.html': argus, 'privacy.html': privacy, '404.html': not_found,
          'operators.html': operators, 'faq.html': faq, 'woordenlijst.html': woordenlijst,
-         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page, WHY_PAGE: why_page}
+         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page, WHY_PAGE: why_page, SC_PAGE: soundcheck_page}
 for _s in STORIES:
     if _s not in {p[0] for p in PROJECTS}:
         PAGES[f'project-{_s}.html'] = (lambda k: lambda: story_page(k))(_s)
