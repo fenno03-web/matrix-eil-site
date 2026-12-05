@@ -1,33 +1,102 @@
 const LANG = document.documentElement.lang || 'nl';
 const T = (nl, en, de) => (LANG === 'en' ? en : LANG === 'de' ? (de ?? en) : nl);
-const QUOTES = LANG === 'en' ? [
-  ['No man ever steps in the same river twice.', 'Heraclitus'],
-  ['Everything flows.', 'Heraclitus'],
-  ['The way up and the way down are one and the same.', 'Heraclitus'],
-  ['Character is destiny.', 'Heraclitus'],
-  ['The hidden harmony is better than the obvious.', 'Heraclitus'],
-  ['If you do not expect the unexpected, you will not find it.', 'Heraclitus'],
-  ['The sun is new each day.', 'Heraclitus'],
+// Quotes: in de taal van de pagina waar dat kan, anders in het origineel. Nooit twee keer dezelfde tot je ze allemaal gezien hebt.
+const QUOTES_SHARED = [
   ['Execution is the chariot of genius.', 'William Blake'],
-] : LANG === 'de' ? [
-  ['Niemand steigt zweimal in denselben Fluss.', 'Heraklit'],
-  ['Alles fließt.', 'Heraklit'],
-  ['Der Weg hinauf und hinab ist ein und derselbe.', 'Heraklit'],
-  ['Charakter ist Schicksal.', 'Heraklit'],
-  ['Die verborgene Harmonie ist stärker als die offenbare.', 'Heraklit'],
-  ['Wer das Unerwartete nicht erwartet, wird es nicht finden.', 'Heraklit'],
-  ['Die Sonne ist jeden Tag neu.', 'Heraklit'],
-  ['Execution is the chariot of genius.', 'William Blake'],
-] : [
-  ['Niemand stapt twee keer in dezelfde rivier.', 'Heraclitus'],
-  ['Alles stroomt.', 'Heraclitus'],
-  ['De weg omhoog en de weg omlaag zijn één en dezelfde.', 'Heraclitus'],
-  ['Karakter is lotsbestemming.', 'Heraclitus'],
-  ['De verborgen harmonie is sterker dan de zichtbare.', 'Heraclitus'],
-  ['Wie het onverwachte niet verwacht, zal het niet vinden.', 'Heraclitus'],
-  ['De zon is elke dag nieuw.', 'Heraclitus'],
-  ['Execution is the chariot of genius.', 'William Blake'],
+  ['There is a crack in everything, that’s how the light gets in.', 'Leonard Cohen'],
+  ['Light is the first of painters.', 'Ralph Waldo Emerson'],
+  ['Architecture is the masterly, correct and magnificent play of masses brought together in light.', 'Le Corbusier'],
+  ['Space and light and order. Those are the things that men need just as much as they need bread or a place to sleep.', 'Le Corbusier'],
+  ['The sun never knew how great it was until it hit the side of a building.', 'Louis Kahn'],
+  ['Even a brick wants to be something.', 'Louis Kahn'],
+  ['Darkness cannot drive out darkness; only light can do that.', 'Martin Luther King Jr.'],
+  ['One must still have chaos in oneself to be able to give birth to a dancing star.', 'Friedrich Nietzsche'],
+  ['Without music, life would be a mistake.', 'Friedrich Nietzsche'],
+  ['The details are not the details. They make the design.', 'Charles Eames'],
+  ['Design is not just what it looks like and feels like. Design is how it works.', 'Steve Jobs'],
+  ['Good design is as little design as possible.', 'Dieter Rams'],
+  ['Less is more.', 'Ludwig Mies van der Rohe'],
+  ['Form ever follows function.', 'Louis Sullivan'],
+  ['All the world’s a stage, and all the men and women merely players.', 'William Shakespeare'],
+  ['Nothing will come of nothing.', 'William Shakespeare'],
+  ['It is always darkest just before the day dawneth.', 'Thomas Fuller'],
+  ['Time is the longest distance between two places.', 'Tennessee Williams'],
+  ['We shall not cease from exploration, and the end of all our exploring will be to arrive where we started and know the place for the first time.', 'T. S. Eliot'],
+  ['Courage is grace under pressure.', 'Ernest Hemingway'],
+  ['Stay hungry. Stay foolish.', 'Whole Earth Catalog'],
+  ['Plans are worthless, but planning is everything.', 'Dwight D. Eisenhower'],
+  ['There’s no such thing as bad weather, only unsuitable clothing.', 'Alfred Wainwright'],
+  ['Light thinks it travels faster than anything but it is wrong. No matter how fast light travels, it finds the darkness has always got there first, and is waiting for it.', 'Terry Pratchett'],
+  ['Let there be light.', 'Genesis 1:3'],
 ];
+const QUOTES_LANG = {
+  nl: [
+    ['Niemand stapt twee keer in dezelfde rivier.', 'Heraclitus'],
+    ['Alles stroomt.', 'Heraclitus'],
+    ['De weg omhoog en de weg omlaag zijn één en dezelfde.', 'Heraclitus'],
+    ['Karakter is lotsbestemming.', 'Heraclitus'],
+    ['De verborgen harmonie is sterker dan de zichtbare.', 'Heraclitus'],
+    ['Wie het onverwachte niet verwacht, zal het niet vinden.', 'Heraclitus'],
+    ['De zon is elke dag nieuw.', 'Heraclitus'],
+    ['In de beperking toont zich de meester.', 'Goethe'],
+    ['Meer licht!', 'Goethe, volgens de overlevering zijn laatste woorden'],
+    ['Elk nadeel heb z’n voordeel.', 'Johan Cruijff'],
+    ['Je gaat het pas zien als je het doorhebt.', 'Johan Cruijff'],
+    ['Voetballen is heel simpel, maar het moeilijkste wat er is, is simpel voetballen.', 'Johan Cruijff'],
+    ['Als je niet schiet, kun je ook niet scoren.', 'Johan Cruijff'],
+    ['Alles van waarde is weerloos.', 'Lucebert'],
+    ['De mens lijdt dikwijls het meest door het lijden dat hij vreest.', 'Nicolaas Beets'],
+    ['Er is niets zo praktisch als een goede theorie.', 'Kurt Lewin'],
+    ['Twee keer meten, één keer zagen.', 'Timmermanswijsheid'],
+    ['Alles wat mis kan gaan, gaat mis.', 'De wet van Murphy'],
+    ['The show must go on.', 'Oud theatergezegde'],
+    ['Hoe later op de avond, hoe schoner volk.', 'Nederlands gezegde'],
+    ['Na regen komt zonneschijn.', 'Nederlands spreekwoord'],
+    ['Een goed begin is het halve werk.', 'Nederlands spreekwoord'],
+    ['Wie niet waagt, die niet wint.', 'Nederlands spreekwoord'],
+  ],
+  en: [
+    ['No man ever steps in the same river twice.', 'Heraclitus'],
+    ['Everything flows.', 'Heraclitus'],
+    ['The way up and the way down are one and the same.', 'Heraclitus'],
+    ['Character is destiny.', 'Heraclitus'],
+    ['The hidden harmony is better than the obvious.', 'Heraclitus'],
+    ['If you do not expect the unexpected, you will not find it.', 'Heraclitus'],
+    ['The sun is new each day.', 'Heraclitus'],
+    ['More light!', 'Goethe, by tradition his last words'],
+    ['Anything that can go wrong will go wrong.', 'Murphy’s law'],
+    ['Measure twice, cut once.', 'Carpenter’s wisdom'],
+    ['The show must go on.', 'Old theatre saying'],
+    ['There is nothing so practical as a good theory.', 'Kurt Lewin'],
+  ],
+  de: [
+    ['Niemand steigt zweimal in denselben Fluss.', 'Heraklit'],
+    ['Alles fließt.', 'Heraklit'],
+    ['Der Weg hinauf und hinab ist ein und derselbe.', 'Heraklit'],
+    ['Charakter ist Schicksal.', 'Heraklit'],
+    ['Die verborgene Harmonie ist stärker als die offenbare.', 'Heraklit'],
+    ['Wer das Unerwartete nicht erwartet, wird es nicht finden.', 'Heraklit'],
+    ['Die Sonne ist jeden Tag neu.', 'Heraklit'],
+    ['In der Beschränkung zeigt sich erst der Meister.', 'Goethe'],
+    ['Mehr Licht!', 'Goethe, der Überlieferung nach seine letzten Worte'],
+    ['Alles, was schiefgehen kann, wird schiefgehen.', 'Murphys Gesetz'],
+    ['Zweimal messen, einmal sägen.', 'Handwerkerweisheit'],
+    ['The show must go on.', 'Alte Theaterweisheit'],
+    ['Nichts ist so praktisch wie eine gute Theorie.', 'Kurt Lewin'],
+  ],
+};
+const QUOTES = [...(QUOTES_LANG[LANG] || QUOTES_LANG.nl), ...QUOTES_SHARED];
+// trekzak: elke quote één keer, pas daarna opnieuw; onthouden in de browser
+const quote = () => {
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem('matrix-quotes-' + LANG) || '[]'); } catch (e) { seen = []; }
+  let left = QUOTES.map((_, i) => i).filter(i => !seen.includes(i));
+  if (!left.length) { seen = seen.slice(-3); left = QUOTES.map((_, i) => i).filter(i => !seen.includes(i)); }
+  const i = left[Math.floor(Math.random() * left.length)];
+  seen.push(i);
+  try { localStorage.setItem('matrix-quotes-' + LANG, JSON.stringify(seen)); } catch (e) { /* geen opslag */ }
+  return QUOTES[i];
+};
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -289,7 +358,7 @@ if (standby && !reduce) {
       const page = { 'index.html': 'Home', 'projecten.html': 'Projecten', 'over.html': 'Over', 'argus.html': 'Argus', 'privacy.html': 'Privacy', 'diensten.html': 'Diensten', 'projects.html': 'Projects', 'about.html': 'About', 'services.html': 'Services' };
       const txt = a.textContent.replace(/[←→]/g, '').trim();
       const label = page[target] || (txt && txt.length < 26 ? txt : 'GO');
-      const [q, who] = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      const [q, who] = quote();
       sb.innerHTML = `Standby<b>${label}</b><i>“${q}” · ${who}</i>`;
       document.body.classList.remove('intro', 'go');
       document.body.classList.add('leaving');
@@ -335,10 +404,9 @@ function toast(html, ms = 3200) {
 // Footer-quote: elke keer een andere, klik voor de volgende
 const fq = document.querySelector('.foot-quote');
 if (fq) {
-  let qi = Math.floor(Math.random() * QUOTES.length);
-  const show = () => { fq.querySelector('span').textContent = QUOTES[qi][0]; fq.querySelector('cite').textContent = QUOTES[qi][1]; };
+  const show = () => { const [q, who] = quote(); fq.querySelector('span').textContent = q; fq.querySelector('cite').textContent = who; };
   show();
-  fq.addEventListener('click', () => { fq.classList.add('swap'); setTimeout(() => { qi = (qi + 1) % QUOTES.length; show(); fq.classList.remove('swap'); }, 300); });
+  fq.addEventListener('click', () => { fq.classList.add('swap'); setTimeout(() => { show(); fq.classList.remove('swap'); }, 300); });
 }
 
 // Klik op LIVE: hoe lang je al meekijkt
@@ -402,7 +470,7 @@ function bigEye() {
 function encore() {
   const el = document.createElement('div');
   el.className = 'encore';
-  const [q, who] = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+  const [q, who] = quote();
   el.innerHTML = T(`<div><h2>Toe<br><em>gift.</em></h2><p>Je vond de verborgen cue. “${q}” · ${who}</p></div>`, `<div><h2>En<br><em>core.</em></h2><p>You found the hidden cue. “${q}” · ${who}</p></div>`, `<div><h2>Zu<br><em>gabe.</em></h2><p>Du hast den versteckten Cue gefunden. „${q}“ · ${who}</p></div>`);
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('show'));
@@ -430,7 +498,7 @@ if (!reduce) {
   let idle;
   const wake = () => {
     ss.classList.remove('show'); clearTimeout(idle);
-    idle = setTimeout(() => { ss.querySelector('q').textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)][0]; ss.classList.add('show'); }, 120000);
+    idle = setTimeout(() => { ss.querySelector('q').textContent = quote()[0]; ss.classList.add('show'); }, 120000);
   };
   ['mousemove', 'keydown', 'scroll', 'touchstart', 'click'].forEach(ev => addEventListener(ev, wake, { passive: true }));
   wake();
