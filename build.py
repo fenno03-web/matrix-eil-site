@@ -28,7 +28,7 @@ LANG = 'nl'
 # Vertaalde pagina's: NL-bestand -> (Engels, Duits). De rest van de site blijft Nederlands.
 I18N = {'index.html': ('index.html', 'index.html'), 'diensten.html': ('services.html', 'leistungen.html'),
         'projecten.html': ('projects.html', 'projekte.html'), 'operators.html': ('operators.html', 'operators.html'),
-        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html'), 'waarom-matrix.html': ('why-matrix.html', 'warum-matrix.html'), 'soundcheck.html': ('soundcheck.html', 'soundcheck.html'), 'call-time.html': ('call-time.html', 'call-time.html')}
+        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html'), 'waarom-matrix.html': ('why-matrix.html', 'warum-matrix.html'), 'soundcheck.html': ('soundcheck.html', 'soundcheck.html'), 'call-time.html': ('call-time.html', 'call-time.html'), 'achter-matrix.html': ('behind-matrix.html', 'hinter-matrix.html')}
 LANGS = ('nl', 'en', 'de')
 LOCALE = {'nl': 'nl_NL', 'en': 'en_GB', 'de': 'de_DE'}
 
@@ -174,7 +174,7 @@ def footer(extra_js=''):
       </div>
       <div>
         <h4>Pagina's</h4>
-        <ul><li><a href="waarom-matrix.html">{L3("Waarom MATRIX", "Why MATRIX", "Warum MATRIX")}</a></li><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="soundcheck.html">Soundcheck</a></li><li><a href="call-time.html">Call time</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
+        <ul><li><a href="waarom-matrix.html">{L3("Waarom MATRIX", "Why MATRIX", "Warum MATRIX")}</a></li><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="achter-matrix.html">{L3("Achter MATRIX", "Behind MATRIX", "Hinter MATRIX")}</a></li><li><a href="operators.html">Operators</a></li><li><a href="soundcheck.html">Soundcheck</a></li><li><a href="call-time.html">Call time</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
@@ -674,6 +674,135 @@ def calltime_page():
 </section>
 </main>
 {footer(chr(10) + '<script src="assets/js/calltime.js?v=' + ver('assets/js/calltime.js') + '"></script>')}'''
+
+
+AM_PAGE = 'achter-matrix.html'
+
+
+def achter_page():
+    """Achter MATRIX: het verhaal van Fenno, in zijn eigen woorden. Vijf cues, met een tafel vol knopjes en een ontwerp dat pas op de programmeeravond op zijn plek valt."""
+    ph = lambda f: f'assets/img/proj/sportclub-jubileum/{f}'
+    knobs = [L3('Deze? Zelf neergezet.', 'This one? Put it there myself.', 'Den hier? Selbst hingelegt.'),
+             L3('Blackout. Gebruik ik vaker dan je denkt.', 'Blackout. I use it more than you think.', 'Blackout. Benutze ich öfter, als du denkst.'),
+             L3('Dit is de belangrijkste knop: GO.', 'This is the most important button: GO.', 'Das ist der wichtigste Knopf: GO.'),
+             L3('Die? Daar zit de drop onder.', 'That one? The drop lives under there.', 'Der? Da liegt der Drop drunter.'),
+             L3('Ja mevrouw, die doet ook iets.', 'Yes ma’am, that one does something too.', 'Ja, die macht auch was.'),
+             L3('Niet aankomen. Echt niet.', 'Do not touch. Really.', 'Nicht anfassen. Wirklich nicht.'),
+             L3('Tap tempo. Of METRON, als je lui bent.', 'Tap tempo. Or METRON, if you are lazy.', 'Tap Tempo. Oder METRON, wenn du faul bist.'),
+             L3('Die heb ik zelf geprogrammeerd. Elke cue.', 'I programmed that one myself. Every cue.', 'Den habe ich selbst programmiert. Jede Cue.'),
+             L3('Strobe. Bewaren voor wanneer het telt.', 'Strobe. Save it for when it counts.', 'Strobe. Aufheben, bis es zählt.'),
+             L3('Deze zet de koffie aan. Grapje.', 'This one turns the coffee on. Kidding.', 'Der macht den Kaffee an. Spaß.'),
+             L3('Release all. Na drie uur ’s nachts.', 'Release all. After three in the morning.', 'Release all. Nach drei Uhr nachts.'),
+             L3('Ook zelf neergezet. Allemaal eigenlijk.', 'Also put there myself. All of them, really.', 'Auch selbst hingelegt. Eigentlich alle.')]
+    keys = ''.join(f'<button type="button" class="am-key" data-say="{k}" aria-label="{L3("Knop", "Button", "Knopf")} {i + 1}"><i></i></button>' for i, k in enumerate(knobs))
+    steps = [(L3('Ontwerp', 'Design', 'Design'), L3('Het idee op papier.', 'The idea on paper.', 'Die Idee auf Papier.')),
+             (L3('Fixtures regelen', 'Sourcing fixtures', 'Scheinwerfer besorgen'), L3('Genoeg materiaal voor óns idee.', 'Enough gear for our idea.', 'Genug Material für unsere Idee.')),
+             (L3('Bouw', 'Build', 'Aufbau'), L3('En dan past het niet.', 'And then it does not fit.', 'Und dann passt es nicht.')),
+             (L3('Programmeeravond', 'Programming night', 'Programmierabend'), L3('Alles valt op zijn plek.', 'Everything falls into place.', 'Alles fällt an seinen Platz.'))]
+    st = ''.join(f'<li><b>0{i + 1}</b><span>{t}</span><em>{d}</em></li>' for i, (t, d) in enumerate(steps))
+    title = L3('Achter MATRIX: het verhaal van Fenno | MATRIX E.I.L.', 'Behind MATRIX: Fenno’s story | MATRIX E.I.L.', 'Hinter MATRIX: Fennos Geschichte | MATRIX E.I.L.')
+    desc = L3('Hoe MATRIX E.I.L. begon: van het bedrijf van pa naar licht, het eerste festival, Sportclub’25 en waarom we onze eigen software bouwen. In de woorden van Fenno.',
+              'How MATRIX E.I.L. began: from dad’s company to lighting, the first festival, Sportclub’25 and why we build our own software. In Fenno’s words.',
+              'Wie MATRIX E.I.L. begann: vom Betrieb des Vaters zum Licht, das erste Festival, Sportclub’25 und warum wir eigene Software bauen. In Fennos Worten.')
+    return f'''{head(title, desc, ph('01.jpg'), ld=[ORG, crumbs((L3('Achter MATRIX', 'Behind MATRIX', 'Hinter MATRIX'), AM_PAGE))])}
+<body class="page-svc am-page">
+{header(AM_PAGE)}
+<main>
+<section class="section page-top am-hero" data-cue="Q1" data-cue-name="{L3('Achter MATRIX', 'Behind MATRIX', 'Hinter MATRIX')}">
+  <div class="wrap">
+    {cue_head('Q1', L3('Achter MATRIX', 'Behind MATRIX', 'Hinter MATRIX'), L3('In mijn eigen woorden', 'In my own words', 'In meinen eigenen Worten'))}
+    <div class="intro-line">
+      <h1 class="title reveal">{L3('Waar hij voor<br><em>geluid koos.</em>', 'Where he chose<br><em>sound.</em>', 'Wo er sich für<br><em>Ton entschied.</em>')}</h1>
+      <p class="lead reveal">{L3('Als je echt ver terug wilt, kom je uit bij GTF Franzen, het bedrijf van mijn vader. Waar hij voor geluid koos, ging ik naar licht. Mijn eerste echte festival was het Leidse Ontzet Festival, in 2022. Daar begon het.',
+                                 'If you really want to go back, you end up at GTF Franzen, my father’s company. Where he chose sound, I went for light. My first real festival was the Leidse Ontzet Festival, in 2022. That is where it started.',
+                                 'Wenn du wirklich weit zurückgehst, landest du bei GTF Franzen, dem Betrieb meines Vaters. Wo er sich für Ton entschied, ging ich zum Licht. Mein erstes richtiges Festival war das Leidse Ontzet Festival, 2022. Da fing es an.')}</p>
+    </div>
+    <p class="am-sign reveal">Fenno · MATRIX E.I.L. · <a href="samenwerking-gtf.html">MATRIX × GTF →</a></p>
+  </div>
+</section>
+
+<section class="section am-rant" data-cue="Q2" data-cue-name="{L3('Wat me ergert', 'What bugs me', 'Was mich ärgert')}">
+  <div class="wrap">
+    {cue_head('Q2', L3('Wat me ergert', 'What bugs me', 'Was mich ärgert'), L3('Even eerlijk', 'Honestly', 'Ganz ehrlich'))}
+    <div class="am-split">
+      <div class="reveal">
+        <h2 class="display">{L3('Iedere idioot kan<br><em>een tafel bedienen.</em>', 'Any idiot can<br><em>run a desk.</em>', 'Jeder Idiot kann<br><em>ein Pult bedienen.</em>')}</h2>
+        <p class="lead">{L3('Veel bedrijven denken snel geld te verdienen met goedkoop materiaal en weinig tot geen creativiteit. Maar ons vak is creatief. Een sfeer creëren, of vasthouden, lukt niet zomaar. Daar heb je feeling en inzicht voor nodig.',
+                             'Lots of companies think they can make quick money with cheap gear and little to no creativity. But our craft is creative. Creating an atmosphere, or holding it, does not just happen. It takes feeling and insight.',
+                             'Viele Firmen glauben, mit billigem Material und wenig bis keiner Kreativität schnelles Geld zu machen. Aber unser Handwerk ist kreativ. Eine Stimmung erzeugen oder halten passiert nicht einfach so. Dafür braucht es Gefühl und Einsicht.')}</p>
+        <p class="am-q">{L3('Iedere LD kent de vraag: “Weet jij dan wat al die knopjes doen?”', 'Every LD knows the question: “So do you know what all those buttons do?”', 'Jeder LD kennt die Frage: „Weißt du denn, was all die Knöpfe machen?“')}<br><b>{L3('Ja mevrouw, dat weet ik. Ik heb ze er zelf neergezet.', 'Yes ma’am, I do. I put them there myself.', 'Ja, das weiß ich. Ich habe sie selbst dorthin gelegt.')}</b></p>
+      </div>
+      <div class="am-desk reveal" aria-label="{L3('Probeer de knopjes', 'Try the buttons', 'Probier die Knöpfe')}">
+        <div class="am-lcd"><span>{L3('Weet jij wat ze doen? Druk maar.', 'Do you know what they do? Go on, press.', 'Weißt du, was sie tun? Drück ruhig.')}</span></div>
+        <div class="am-keys">{keys}</div>
+        <div class="am-fd"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section am-proud" data-cue="Q3" data-cue-name="Sportclub’25">
+  <div class="wrap">
+    {cue_head('Q3', L3('Waar ik het trotst op ben', 'What I am proudest of', 'Worauf ich am stolzesten bin'), 'Sportclub’25 · 100 jaar')}
+    <div class="intro-line">
+      <h2 class="title reveal">{L3('Cliché,<br><em>ik weet het.</em>', 'A cliché,<br><em>I know.</em>', 'Klischee,<br><em>ich weiß.</em>')}</h2>
+      <p class="lead reveal">{L3('Sportclub’25, honderd jaar. Niet alleen omdat het in ons dorp was, maar om het hele plaatje. Het ontwerpproces, genoeg fixtures regelen voor ons idee, en dan de bouw, waarbij blijkt dat het ontwerp in het echt helemaal niet past bij hoe de tent en de Layher zijn neergezet. Tot die avond van het programmeren, waarop alles gewoon op zijn plek valt.',
+                                 'Sportclub’25, a hundred years. Not just because it was in our village, but because of the whole picture. The design process, sourcing enough fixtures for our idea, and then the build, where it turns out the design does not fit at all with how the tent and the Layher were actually placed. Until that night of programming, when everything just falls into place.',
+                                 'Sportclub’25, hundert Jahre. Nicht nur, weil es in unserem Dorf war, sondern wegen des ganzen Bildes. Der Designprozess, genug Scheinwerfer für unsere Idee besorgen, und dann der Aufbau, bei dem sich zeigt, dass das Design in echt gar nicht zu dem passt, wie Zelt und Layher stehen. Bis zu dem Abend des Programmierens, an dem einfach alles an seinen Platz fällt.')}</p>
+    </div>
+    <div class="am-build reveal">
+      <svg class="am-plan" viewBox="0 0 400 180" aria-hidden="true">
+        <rect class="tent" x="20" y="20" width="360" height="140"/>
+        <g class="poles"><rect x="60" y="20" width="6" height="140"/><rect x="167" y="20" width="6" height="140"/><rect x="227" y="20" width="6" height="140"/><rect x="334" y="20" width="6" height="140"/></g>
+        <g class="truss"><rect x="40" y="46" width="320" height="8"/><rect x="40" y="96" width="320" height="8"/><rect x="40" y="132" width="320" height="8"/><rect x="100" y="40" width="8" height="106"/><rect x="292" y="40" width="8" height="106"/></g>
+        <g class="dots"><circle cx="80" cy="50" r="4"/><circle cx="130" cy="50" r="4"/><circle cx="200" cy="50" r="4"/><circle cx="270" cy="50" r="4"/><circle cx="320" cy="50" r="4"/><circle cx="80" cy="100" r="4"/><circle cx="150" cy="100" r="4"/><circle cx="250" cy="100" r="4"/><circle cx="320" cy="100" r="4"/></g>
+      </svg>
+      <ol class="am-steps">{st}</ol>
+    </div>
+    <div class="am-photos reveal"><img src="{ph('01.jpg')}" alt="Sportclub’25" loading="lazy" width="1600" height="1066"><img src="{ph('08.jpg')}" alt="Sportclub’25" loading="lazy" width="1600" height="1066"><img src="{ph('30.jpg')}" alt="Sportclub’25" loading="lazy" width="1600" height="1066"></div>
+    <div class="am-geil reveal">
+      <p>{L3('Twee van mijn hoogtepunten tot nu toe: Jan Smit op de zondag, en Miljö op de maandag. De geluidsman van Miljö keek de hele show vol verbazing achterom en schreeuwde:', 'Two of my highlights so far: Jan Smit on the Sunday, and Miljö on the Monday. Miljö’s sound engineer kept looking back in amazement the whole show and shouting:', 'Zwei meiner bisherigen Höhepunkte: Jan Smit am Sonntag und Miljö am Montag. Der Tontechniker von Miljö schaute die ganze Show staunend nach hinten und rief:')}</p>
+      <strong class="am-shout" aria-label="Super geil">SUPER GEIL</strong>
+      <small>{L3('Hij was Duits. Dus niet in die context.', 'He was German. So not in that context.', 'Er war Deutscher. Also genau in dem Kontext.')}</small>
+    </div>
+    <a class="link-arrow reveal" href="project-sportclub-jubileum.html">{L3('Bekijk Sportclub’25', 'View Sportclub’25', 'Sportclub’25 ansehen')}</a>
+  </div>
+</section>
+
+<section class="section am-lazy" data-cue="Q4" data-cue-name="ARGUS">
+  <div class="wrap">
+    {cue_head('Q4', L3('Waarom we zelf bouwen', 'Why we build our own', 'Warum wir selbst bauen'), 'ARGUS METRON')}
+    <div class="am-split">
+      <div class="reveal">
+        <h2 class="display">{L3('Te veel,<br><em>te moeilijk.</em>', 'Too much,<br><em>too hard.</em>', 'Zu viel,<br><em>zu schwer.</em>')}</h2>
+        <p class="lead">{L3('Vroeger hing ik een rij programma’s aan elkaar om het tempo van de DJ in mijn tafel te krijgen. Dat is te veel, te moeilijk en het loont niet. Dus dacht ik: dit moet makkelijker kunnen, als we het gewoon zelf in één eigen software zetten.',
+                             'I used to chain a whole row of programs together to get the DJ’s tempo into my desk. That is too much, too hard, and not worth it. So I thought: this has to be easier if we just put it all into one piece of software of our own.',
+                             'Früher habe ich eine ganze Reihe Programme aneinandergehängt, um das Tempo des DJs ins Pult zu bekommen. Das ist zu viel, zu schwer und lohnt sich nicht. Also dachte ich: Das muss einfacher gehen, wenn wir alles in eine eigene Software packen.')}</p>
+        <p class="lead">{L3('Zo is ARGUS METRON ontstaan: een multitool voor BPM en alles wat met de show te maken heeft. Of gewoon voor als je lui bent en niet meer aan een BPM-fader wilt komen.', 'That is how ARGUS METRON was born: a multitool for BPM and everything show-related. Or simply for when you are lazy and do not want to touch a BPM fader any more.', 'So ist ARGUS METRON entstanden: ein Multitool für BPM und alles rund um die Show. Oder einfach, wenn du faul bist und keinen BPM-Fader mehr anfassen willst.')} <b>{L3('Zoals ik.', 'Like me.', 'Wie ich.')}</b></p>
+        <div class="btns"><a class="btn fill" href="argus-metron.html">ARGUS METRON</a><a class="btn" href="argus.html">ARGUS Systems</a></div>
+      </div>
+      <div class="am-chain reveal" aria-hidden="true">
+        <div class="am-old"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="am-arrow">↓</div>
+        <div class="am-new">METRON</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section am-next" data-cue="Q5" data-cue-name="{L3('Jij?', 'You?', 'Du?')}">
+  <div class="wrap">
+    {cue_head('Q5', L3('Jij?', 'You?', 'Du?'), '')}
+    <div class="am-cards reveal">
+      <a href="soundcheck.html"><b>Soundcheck</b><span>{L3('Zitten we op één lijn?', 'Are we in phase?', 'Sind wir in Phase?')}</span></a>
+      <a href="call-time.html"><b>Call time</b><span>{L3('Welke rol past bij jou?', 'Which role suits you?', 'Welche Rolle passt zu dir?')}</span></a>
+      <a href="waarom-matrix.html"><b>{L3('Waarom MATRIX', 'Why MATRIX', 'Warum MATRIX')}</b><span>{L3('Niet nog een lichtbedrijf.', 'Not another lighting company.', 'Nicht noch eine Lichtfirma.')}</span></a>
+    </div>
+  </div>
+</section>
+{contact_block('Q6')}
+</main>
+{footer(chr(10) + '<script src="assets/js/achter.js?v=' + ver('assets/js/achter.js') + '"></script>')}'''
 
 
 def desk_teaser(q):
@@ -1198,6 +1327,7 @@ def over():
           <p>MATRIX E.I.L. begon vanuit de wens om zelfstandig te werken en als freelancer te groeien. Onderweg werd steeds duidelijker welke manier van werken daarbij hoort, en welke overtuiging daarachter zit.</p>
           <p>Ieder evenement verdient aandacht voor zijn eigen karakter. De plek, het publiek en de aanleiding vragen telkens om nieuwe afwegingen. Daar hoort een ontwerp bij waar gedachte en moeite in zitten.</p>
           <p>Vanuit die overtuiging verbindt MATRIX stage- en lichtontwerp, programmering, visuals en LED-techniek. Met aandacht voor het idee én voor de uitvoering.</p>
+          <p><a class="link-arrow" href="achter-matrix.html">{L3('Het hele verhaal, in mijn eigen woorden: Achter MATRIX', 'The whole story, in my own words: Behind MATRIX', 'Die ganze Geschichte, in meinen eigenen Worten: Hinter MATRIX')}</a></p>
           <figure class="att unveil rm" style="margin:40px 0 0;max-width:620px"><img src="assets/img/over-matrix.jpg" alt="Operator aan de lichttafel in een MATRIX-shirt" width="822" height="637" loading="lazy"></figure>
           <p class="tag" style="margin-top:14px">Bijlage A · Aan de tafel</p>
         </div>
@@ -2923,7 +3053,7 @@ def aanvraag():
 PAGES = {'index.html': home, 'diensten.html': diensten, 'projecten.html': projecten, 'over.html': over,
          'argus.html': argus, 'privacy.html': privacy, '404.html': not_found,
          'operators.html': operators, 'faq.html': faq, 'woordenlijst.html': woordenlijst,
-         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page, WHY_PAGE: why_page, SC_PAGE: soundcheck_page, CT_PAGE: calltime_page}
+         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page, WHY_PAGE: why_page, SC_PAGE: soundcheck_page, CT_PAGE: calltime_page, AM_PAGE: achter_page}
 for _s in STORIES:
     if _s not in {p[0] for p in PROJECTS}:
         PAGES[f'project-{_s}.html'] = (lambda k: lambda: story_page(k))(_s)
