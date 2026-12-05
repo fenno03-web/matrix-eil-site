@@ -28,7 +28,7 @@ LANG = 'nl'
 # Vertaalde pagina's: NL-bestand -> (Engels, Duits). De rest van de site blijft Nederlands.
 I18N = {'index.html': ('index.html', 'index.html'), 'diensten.html': ('services.html', 'leistungen.html'),
         'projecten.html': ('projects.html', 'projekte.html'), 'operators.html': ('operators.html', 'operators.html'),
-        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html')}
+        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html'), 'waarom-matrix.html': ('why-matrix.html', 'warum-matrix.html')}
 LANGS = ('nl', 'en', 'de')
 LOCALE = {'nl': 'nl_NL', 'en': 'en_GB', 'de': 'de_DE'}
 
@@ -174,7 +174,7 @@ def footer(extra_js=''):
       </div>
       <div>
         <h4>Pagina's</h4>
-        <ul><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
+        <ul><li><a href="waarom-matrix.html">{L3("Waarom MATRIX", "Why MATRIX", "Warum MATRIX")}</a></li><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
@@ -348,6 +348,101 @@ def quiz_page():
 </section>
 </main>
 {footer(chr(10) + '<script src="assets/js/quiz.js?v=' + ver('assets/js/quiz.js') + '"></script>')}'''
+
+
+WHY_PAGE = 'waarom-matrix.html'
+
+
+def why_page():
+    """Waarom MATRIX: een crossfader van 'zoals het vaak gaat' (A) naar 'zoals wij het doen' (B), met bewijs per punt."""
+    shows = len(SHOWLOG)
+    places = len({v for y, s, r, c, sl in SHOWLOG for k, v in SHOW_PLACE.items() if s.startswith(k)})
+    tools = len(ARGUS_TOOLS)
+    rows = [
+        (L3('Eén partij', 'One partner', 'Ein Partner'),
+         L3('Licht van de een, LED van de ander, video van een derde. En jij mag het op elkaar laten aansluiten.',
+            'Lighting from one company, LED from another, video from a third. And you get to make it all fit together.',
+            'Licht von dem einen, LED vom anderen, Video von einem dritten. Und du darfst alles aufeinander abstimmen.'),
+         L3('Stage- en lichtontwerp, programmering, visuals en LED uit één hand. Eén ontwerp, één aanspreekpunt.',
+            'Stage and lighting design, programming, visuals and LED from one source. One design, one point of contact.',
+            'Bühnen- und Lichtdesign, Programmierung, Visuals und LED aus einer Hand. Ein Design, ein Ansprechpartner.'),
+         L3('4 disciplines', '4 disciplines', '4 Disziplinen'), 'diensten.html'),
+        (L3('Voorbereid', 'Prepared', 'Vorbereitet'),
+         L3('De show wordt op de dag zelf in elkaar gezet, terwijl de klok tikt.',
+            'The show is put together on the day itself, while the clock is ticking.',
+            'Die Show wird am Tag selbst zusammengebaut, während die Uhr tickt.'),
+         L3('Waar het kan bouwen we de show vooraf in 3D op en programmeren we hem. Op locatie draait het om focus en details.',
+            'Where possible, we build and program the show in 3D in advance. On site it is all about focus and details.',
+            'Wo es geht, bauen und programmieren wir die Show vorab in 3D. Vor Ort geht es um Fokus und Details.'),
+         L3('Showfile vooraf in Capture', 'Showfile ready in Capture', 'Showfile vorab in Capture'), 'operators.html'),
+        (L3('Eigen software', 'Own software', 'Eigene Software'),
+         L3('Werken met wat er te koop is, ook als het niet past.',
+            'Working with whatever is for sale, even when it does not fit.',
+            'Mit dem arbeiten, was es zu kaufen gibt, auch wenn es nicht passt.'),
+         L3(f'Wat niet bestaat, bouwen we zelf. ARGUS Systems telt {tools} tools, getest op echte shows. METRON draaide op Ohm Herfstfestival stabiel via de CDJ’s en stuurde het tempo naar grandMA3 en Resolume.',
+            f'What does not exist, we build ourselves. ARGUS Systems counts {tools} tools, tested at real shows. At Ohm Herfstfestival, METRON ran stable via the CDJs and sent the tempo to grandMA3 and Resolume.',
+            f'Was es nicht gibt, bauen wir selbst. ARGUS Systems umfasst {tools} Tools, getestet auf echten Shows. Auf dem Ohm Herfstfestival lief METRON stabil über die CDJs und schickte das Tempo an grandMA3 und Resolume.'),
+         L3(f'{tools} ARGUS-tools', f'{tools} ARGUS tools', f'{tools} ARGUS-Tools'), 'argus.html'),
+        (L3('Ontwerp met een reden', 'Design with a reason', 'Design mit Grund'),
+         L3('Een vertrouwde opstelling, elke keer weer dezelfde.',
+            'A familiar setup, the same one every time.',
+            'Ein vertrautes Setup, jedes Mal dasselbe.'),
+         L3('Elk ontwerp begint bij de vraag: waarom past dit hier? De plek, het publiek en de aanleiding bepalen het ontwerp. Niet andersom.',
+            'Every design starts with the question: why does this fit here? The venue, the audience and the occasion shape the design. Not the other way round.',
+            'Jedes Design beginnt mit der Frage: Warum passt das hier? Ort, Publikum und Anlass bestimmen das Design. Nicht umgekehrt.'),
+         L3('Lees de rider', 'Read the rider', 'Lies den Rider'), 'over.html'),
+        (L3('Op elke schaal', 'At every scale', 'In jeder Größe'),
+         L3('Ervaring met één soort feest, en verder hopen dat het goed gaat.',
+            'Experience with one kind of party, and hoping for the best beyond that.',
+            'Erfahrung mit einer Art von Fest, und sonst hoffen, dass es gut geht.'),
+         L3(f'Van dorpsfeest tot Pinkpop, van carnaval tot Snakepit: {shows} producties op {places} plekken in Nederland en Duitsland.',
+            f'From village fête to Pinkpop, from carnival to Snakepit: {shows} productions in {places} places in the Netherlands and Germany.',
+            f'Vom Dorffest bis Pinkpop, vom Karneval bis Snakepit: {shows} Produktionen an {places} Orten in den Niederlanden und Deutschland.'),
+         L3(f'{shows} producties', f'{shows} productions', f'{shows} Produktionen'), 'projecten.html#showlog'),
+    ]
+    items = ''.join(f'''
+      <li class="wx-row reveal"><span class="wx-n">{i + 1:02d}</span><h3>{t}</h3>
+        <div class="wx-ab"><p class="wx-a">{a}</p><p class="wx-b">{b}</p></div>
+        <a class="wx-proof" href="{href}">{proof} →</a></li>''' for i, (t, a, b, proof, href) in enumerate(rows))
+    stats = [(shows, L3('producties sinds 2022', 'productions since 2022', 'Produktionen seit 2022')),
+             (places, L3('plekken op de kaart', 'places on the map', 'Orte auf der Karte')),
+             (tools, L3('eigen software-tools', 'in-house software tools', 'eigene Software-Tools')),
+             (4, L3('disciplines uit één hand', 'disciplines from one source', 'Disziplinen aus einer Hand'))]
+    st = ''.join(f'<div class="wx-stat reveal"><b data-to="{n}">0</b><span>{l}</span></div>' for n, l in stats)
+    title = L3('Waarom MATRIX E.I.L. | Licht, video en LED uit één hand', 'Why MATRIX E.I.L. | Lighting, video and LED from one source', 'Warum MATRIX E.I.L. | Licht, Video und LED aus einer Hand')
+    desc = L3('Wat MATRIX E.I.L. anders maakt: het hele visuele plaatje uit één hand, voorbereid in 3D, met eigen software van ARGUS Systems en ervaring van dorpsfeest tot Pinkpop.',
+              'What sets MATRIX E.I.L. apart: the full visual picture from one source, prepared in 3D, with in-house software from ARGUS Systems and experience from village fête to Pinkpop.',
+              'Was MATRIX E.I.L. anders macht: das ganze visuelle Bild aus einer Hand, in 3D vorbereitet, mit eigener Software von ARGUS Systems und Erfahrung vom Dorffest bis Pinkpop.')
+    return f'''{head(title, desc, 'assets/img/proj/snakepit/cover.jpg', ld=[ORG, crumbs((L3('Waarom MATRIX', 'Why MATRIX', 'Warum MATRIX'), WHY_PAGE))])}
+<body class="page-svc why-page">
+{header(WHY_PAGE)}
+<main>
+<section class="section page-top wx" data-cue="Q1" data-cue-name="{L3('Waarom MATRIX', 'Why MATRIX', 'Warum MATRIX')}">
+  <div class="wrap">
+    {cue_head('Q1', L3('Waarom MATRIX', 'Why MATRIX', 'Warum MATRIX'), 'A / B')}
+    <div class="intro-line">
+      <h1 class="title reveal">{L3('Niet nog<br><em>een lichtbedrijf.</em>', 'Not another<br><em>lighting company.</em>', 'Nicht noch<br><em>eine Lichtfirma.</em>')}</h1>
+      <p class="lead reveal">{L3('Schuif de crossfader van A naar B. A is hoe het vaak gaat. B is hoe wij het doen.',
+                                 'Slide the crossfader from A to B. A is how it often goes. B is how we do it.',
+                                 'Schieb den Crossfader von A nach B. A ist, wie es oft läuft. B ist, wie wir es machen.')}</p>
+    </div>
+    <div class="wx-xf reveal" role="group" aria-label="Crossfader">
+      <span class="wx-lab a">A · {L3('Gangbaar', 'Usual', 'Üblich')}</span>
+      <input class="wx-fader" type="range" min="0" max="100" value="0" aria-label="{L3('Van gangbaar naar MATRIX', 'From usual to MATRIX', 'Von üblich zu MATRIX')}">
+      <span class="wx-lab b">B · MATRIX</span>
+    </div>
+    <ol class="wx-list">{items}</ol>
+  </div>
+</section>
+<section class="section wx-stats-sec" data-cue="Q2" data-cue-name="{L3('In cijfers', 'In numbers', 'In Zahlen')}">
+  <div class="wrap">
+    {cue_head('Q2', L3('In cijfers', 'In numbers', 'In Zahlen'), '2022–2026')}
+    <div class="wx-stats">{st}</div>
+  </div>
+</section>
+{contact_block('Q3')}
+</main>
+{footer(chr(10) + '<script src="assets/js/why.js?v=' + ver('assets/js/why.js') + '"></script>')}'''
 
 
 def desk_teaser(q):
@@ -2597,7 +2692,7 @@ def aanvraag():
 PAGES = {'index.html': home, 'diensten.html': diensten, 'projecten.html': projecten, 'over.html': over,
          'argus.html': argus, 'privacy.html': privacy, '404.html': not_found,
          'operators.html': operators, 'faq.html': faq, 'woordenlijst.html': woordenlijst,
-         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page}
+         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page, WHY_PAGE: why_page}
 for _s in STORIES:
     if _s not in {p[0] for p in PROJECTS}:
         PAGES[f'project-{_s}.html'] = (lambda k: lambda: story_page(k))(_s)
