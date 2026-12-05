@@ -1067,6 +1067,15 @@ def argus_cards():
         <ul>{lis}</ul>
         <div class="ac-acts"><a class="btn" href="{tool_href(slug)}">Bekijk &amp; test</a><button class="link-arrow ac-open" data-open="{slug}">Open in ARGUS OS</button></div>
       </article>'''
+    cards += f'''
+      <article class="ac acc-gold reveal" id="volkov">
+        <div class="ac-logo"><img src="assets/img/argus/volkov-logo.png" alt="ARGUS Volkov" loading="lazy"></div>
+        <span class="st st-live">Gratis · download</span>
+        <h3>Je team live op de kaart.</h3>
+        <p>Een live teamkaart voor airsoft en milsim. Je kant ziet je live, de tegenpartij nooit. Markers, alerts, chat en een GERAAKT-knop.</p>
+        <ul><li>Android, iPhone en web</li><li>Kanten met codewoord en squads</li><li>Replay van het hele spel</li></ul>
+        <div class="ac-acts"><a class="btn" href="{VOLKOV_PAGE}">Download &amp; uitleg</a></div>
+      </article>'''
     return cards + '''
       <article class="ac ac-next reveal">
         <div class="ac-logo"><img src="assets/img/argus/argus-embleem.png" alt="" loading="lazy"></div>
@@ -1516,6 +1525,120 @@ def metron_download():
       <div class="tp-ctas"><a class="btn fill" href="{METRON_BETA}">{T('Meld je aan voor de beta', 'Join the beta')}</a>
       <a class="link-arrow" href="{WHATSAPP}" target="_blank" rel="noopener">{T('Hulp nodig? WhatsApp', 'Need help? WhatsApp')}</a></div>
     </div>
+  </div>
+</section>
+<div id="contact"></div>
+</main>
+{footer(chr(10) + '<script src="assets/js/argus.js?v=' + ver('assets/js/argus.js') + '"></script>')}'''
+
+
+VOLKOV_PAGE = 'argus-volkov.html'
+VOLKOV_APK = 'https://github.com/fenno03-web/argus-volkov/releases/latest/download/ARGUS-Volkov.apk'
+VOLKOV_WEB = 'https://fenno03-web.github.io/argus-volkov/'
+VOLKOV_IOS = ''  # App Store-link zodra de app live staat
+
+
+def volkov_page():
+    title = T('ARGUS Volkov · live teamkaart voor airsoft | ARGUS Systems', 'ARGUS Volkov · live team map for airsoft | ARGUS Systems')
+    desc = T('ARGUS Volkov is een gratis live teamkaart voor airsoft en milsim. Zie je squad live op de kaart, zet markers, stuur alerts en meld GERAAKT. Voor Android, iPhone en in de browser.',
+             'ARGUS Volkov is a free live team map for airsoft and milsim. See your squad live on the map, drop markers, send alerts and call HIT. For Android, iPhone and in the browser.')
+    ld = [ORG, crumbs(('ARGUS Systems', 'argus.html'), ('VOLKOV', VOLKOV_PAGE)),
+          {'@context': 'https://schema.org', '@type': 'MobileApplication', 'name': 'ARGUS Volkov', 'operatingSystem': 'Android, iOS, Web',
+           'applicationCategory': 'SportsApplication', 'description': desc, 'publisher': {'@id': BASE + '#matrix'},
+           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
+           'url': BASE + VOLKOV_PAGE, 'image': BASE + 'assets/img/argus/volkov-icon.png'}]
+    ios_btn = (f'<a class="dl-btn" href="{VOLKOV_IOS}" target="_blank" rel="noopener"><span class="dl-os">iPhone</span><small>App Store</small></a>' if VOLKOV_IOS else
+               f'<a class="dl-btn vk-soon" href="#iphone"><span class="dl-os">iPhone</span><small>{T("App Store · binnenkort", "App Store · coming soon")}</small></a>')
+    steps = [T('Installeer de app, of open de web-versie in je browser.', 'Install the app, or open the web version in your browser.'),
+             T('Eén persoon maakt een spel aan en kiest de kanten, bijvoorbeeld geel en rood. Elke kant krijgt een eigen codewoord.', 'One person creates a game and sets up the sides, for example yellow and red. Each side gets its own codeword.'),
+             T('Spelers doen mee met de spelcode of door de QR-code te scannen, kiezen hun kant en vullen het codewoord in.', 'Players join with the game code or by scanning the QR code, pick their side and enter the codeword.'),
+             T('Telefoon in je zak en spelen. Je kant ziet je live op de kaart, de tegenpartij nooit.', 'Phone in your pocket and play. Your side sees you live on the map, the other side never does.')]
+    st = ''.join(f'<li><b>{i + 1:02d}</b><span>{x}</span></li>' for i, x in enumerate(steps))
+    feats = [(T('Live posities', 'Live positions'), T('Je squad en je hele kant live op satelliet of kaart, met kijkrichting, batterij en laatst gezien.', 'Your squad and your whole side live on satellite or map, with heading, battery and last seen.')),
+             (T('Kanten en squads', 'Sides and squads'), T('Elke kant ziet alleen zichzelf. Squads binnen een kant krijgen een eigen kleur.', 'Each side only sees itself. Squads within a side get their own colour.')),
+             (T('Markers en zones', 'Markers and zones'), T('Vijand, objective, vlag, rally, medic, gevaar of basis. Teken lijnen, zones en no-go-gebieden.', 'Enemy, objective, flag, rally, medic, danger or base. Draw lines, zones and no-go areas.')),
+             (T('Alerts en chat', 'Alerts and chat'), T('Snelle alerts met trilling en gesproken melding, en chat met iedereen of alleen je squad.', 'Quick alerts with vibration and spoken callouts, and chat with everyone or just your squad.')),
+             (T('GERAAKT / RESPAWN', 'HIT / RESPAWN'), T('Eén druk op de knop en je team weet dat je eruit ligt, en wanneer je terug bent.', 'One tap and your team knows you are out, and when you are back.')),
+             (T('Veldkaarten', 'Field maps'), T('Leg de plattegrond van het veld over de satellietkaart, of upload je eigen veldkaart.', 'Lay the field plan over the satellite map, or upload your own field map.')),
+             (T('Replay', 'Replay'), T('Na afloop het hele spel terugkijken als timelapse.', 'Watch the whole game back as a timelapse afterwards.')),
+             (T('Nachtmodus', 'Night mode'), T('Rood scherm dat je ogen en je positie niet verraadt. Nederlands en Engels.', 'Red screen that keeps your night vision and doesn’t give you away. Dutch and English.'))]
+    fh = ''.join(f'<li class="reveal"><b>{a}</b><span>{b}</span></li>' for a, b in feats)
+    faq = [(T('Wat kost Volkov?', 'What does Volkov cost?'), T('Niks. Volkov is gratis. Later komt er mogelijk een betaalde modus voor organisatoren en velden.', 'Nothing. Volkov is free. A paid mode for organisers and fields may follow later.')),
+           (T('Kan de tegenpartij mij zien?', 'Can the other side see me?'), T('Nee. Posities, markers en chat zijn alleen zichtbaar voor je eigen kant. Zonder het codewoord kom je er niet in.', 'No. Positions, markers and chat are only visible to your own side. Without the codeword you can’t get in.')),
+           (T('Werkt het met het scherm op slot?', 'Does it work with the screen locked?'), T('In de app voor Android en iPhone wel: je locatie blijft doorlopen met je telefoon in je zak. In de web-versie stopt de browser met delen zodra het scherm op slot gaat.', 'In the Android and iPhone app, yes: your location keeps updating with the phone in your pocket. In the web version the browser stops sharing once the screen locks.')),
+           (T('Hoeveel batterij kost het?', 'How much battery does it use?'), T('Volkov stuurt je positie alleen als je beweegt. Neem voor een hele speldag toch een powerbank mee.', 'Volkov only sends your position when you move. For a full game day, bring a power bank anyway.')),
+           (T('Wat gebeurt er met mijn locatie?', 'What happens to my location?'), T('Je locatie wordt alleen gedeeld tijdens een spel waar je zelf aan meedoet, en alleen met je eigen kant. We verkopen niks en tonen geen advertenties.', 'Your location is only shared during a game you joined yourself, and only with your own side. We sell nothing and show no ads.'))]
+    fq = ''.join(f'<details class="vk-faq reveal"><summary>{q}</summary><p>{a}</p></details>' for q, a in faq)
+    return f'''{head(title, desc, 'assets/img/argus/volkov-logo.png', 'assets/img/argus/favicon.png', ld)}
+<body class="argus-page tool-page tp-gold metron-beta metron-dl volkov-page">
+{header(VOLKOV_PAGE)}
+<main>
+<section class="mb-hero vk-hero" data-cue="Q1" data-cue-name="Volkov">
+  <div class="mb-bg vk-bg" aria-hidden="true"></div>
+  <span class="tp-ghost" aria-hidden="true">VOLKOV</span>
+  <div class="wrap">
+    <div class="mb-copy">
+      <nav class="tp-crumbs reveal" aria-label="{T('Kruimelpad', 'Breadcrumb')}"><a href="argus.html">ARGUS Systems</a><span>/</span><b>VOLKOV</b></nav>
+      <img class="mb-logo vk-logo reveal" src="assets/img/argus/volkov-logo.png" alt="ARGUS Volkov" width="900" height="300">
+      <h1 class="reveal">{T('Je team <em>live</em> op de kaart', 'Your team <em>live</em> on the map')}</h1>
+      <p class="lead reveal">{T('De live teamkaart voor airsoft en milsim. Zie waar je squad is, zet markers, stuur alerts en meld GERAAKT, zonder portofoon-chaos. Gratis, voor Android, iPhone en in de browser.',
+                                'The live team map for airsoft and milsim. See where your squad is, drop markers, send alerts and call HIT, without radio chaos. Free, for Android, iPhone and in the browser.')}</p>
+      <div class="dl-btns reveal" id="download">
+        <a class="dl-btn" href="{VOLKOV_APK}" rel="nofollow"><span class="dl-os">Android</span><small>{T('Direct downloaden · APK', 'Direct download · APK')}</small></a>
+        {ios_btn}
+        <a class="dl-btn" href="{VOLKOV_WEB}" target="_blank" rel="noopener"><span class="dl-os">{T('Web-versie', 'Web version')}</span><small>{T('Elke telefoon · geen installatie', 'Any phone · no install')}</small></a>
+      </div>
+      <p class="tp-alt reveal">{T('Altijd de nieuwste versie. Gratis, zonder advertenties.', 'Always the latest version. Free, no ads.')}</p>
+    </div>
+    <div class="vk-phone reveal" aria-hidden="true"><img src="assets/img/argus/volkov-icon.png" alt="" width="420" height="420"><span>LIVE · SQUAD · 4G</span></div>
+  </div>
+</section>
+
+<section class="section" data-cue="Q2" data-cue-name="{T('Zo werkt het', 'How it works')}">
+  <div class="wrap">
+    {cue_head('Q2', T('Zo werkt het', 'How it works'), '4 ' + T('stappen', 'steps'))}
+    <ol class="tp-steps dl-steps reveal">{st}</ol>
+  </div>
+</section>
+
+<section class="section" data-cue="Q3" data-cue-name="{T('Functies', 'Features')}">
+  <div class="wrap">
+    {cue_head('Q3', T('Functies', 'Features'), T('ronde 1', 'round 1'))}
+    <ul class="vk-feats">{fh}</ul>
+  </div>
+</section>
+
+<section class="section" data-cue="Q4" data-cue-name="{T('Installeren', 'Installing')}">
+  <div class="wrap vk-install">
+    {cue_head('Q4', T('Installeren', 'Installing'), 'Android · iPhone')}
+    <div class="vk-cols">
+      <div class="reveal"><h2 class="title">Android</h2>
+        <ol class="vk-list">
+          <li>{T('Tik op <b>Android · APK</b> hierboven en download het bestand.', 'Tap <b>Android · APK</b> above and download the file.')}</li>
+          <li>{T('Open de download. Vraagt je telefoon om toestemming voor <b>onbekende apps</b>? Sta het toe voor je browser.', 'Open the download. If your phone asks about <b>unknown apps</b>, allow it for your browser.')}</li>
+          <li>{T('Tik op Installeren en open ARGUS Volkov.', 'Tap Install and open ARGUS Volkov.')}</li>
+          <li>{T('Geef toestemming voor locatie en kies <b>Altijd toestaan</b>, anders stopt je positie als het scherm uit gaat.', 'Allow location and choose <b>Allow all the time</b>, otherwise your position stops when the screen turns off.')}</li>
+        </ol>
+        <p class="vk-note">{T('Updaten? Download de nieuwe APK hier en installeer hem over de oude heen. Je instellingen blijven bewaard.', 'Updating? Download the new APK here and install it over the old one. Your settings are kept.')}</p>
+      </div>
+      <div class="reveal" id="iphone"><h2 class="title">iPhone</h2>
+        <p>{T('Volkov komt in de App Store. Tot die tijd werkt de web-versie op elke iPhone:', 'Volkov is coming to the App Store. Until then the web version works on any iPhone:')}</p>
+        <ol class="vk-list">
+          <li>{T('Open de <b>web-versie</b> in Safari.', 'Open the <b>web version</b> in Safari.')}</li>
+          <li>{T('Tik op Delen en kies <b>Zet op beginscherm</b>.', 'Tap Share and choose <b>Add to Home Screen</b>.')}</li>
+          <li>{T('Laat het scherm aan tijdens het spel, want Safari stopt je locatie als het scherm op slot gaat.', 'Keep the screen on during the game, because Safari stops your location when the screen locks.')}</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" data-cue="Q5" data-cue-name="FAQ">
+  <div class="wrap">
+    {cue_head('Q5', T('Vragen', 'Questions'), 'FAQ')}
+    <div class="vk-faqs">{fq}</div>
+    <div class="tp-ctas reveal" style="margin-top:30px"><a class="btn fill" href="#download">{T('Download Volkov', 'Download Volkov')}</a>
+      <a class="link-arrow" href="{WHATSAPP}" target="_blank" rel="noopener">{T('Vraag of idee? WhatsApp', 'Question or idea? WhatsApp')}</a></div>
   </div>
 </section>
 <div id="contact"></div>
@@ -2474,7 +2597,7 @@ def aanvraag():
 PAGES = {'index.html': home, 'diensten.html': diensten, 'projecten.html': projecten, 'over.html': over,
          'argus.html': argus, 'privacy.html': privacy, '404.html': not_found,
          'operators.html': operators, 'faq.html': faq, 'woordenlijst.html': woordenlijst,
-         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page}
+         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page}
 for _s in STORIES:
     if _s not in {p[0] for p in PROJECTS}:
         PAGES[f'project-{_s}.html'] = (lambda k: lambda: story_page(k))(_s)
