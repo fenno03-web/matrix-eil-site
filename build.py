@@ -1533,7 +1533,7 @@ def metron_download():
 
 
 VOLKOV_PAGE = 'argus-volkov.html'
-VOLKOV_APK = 'https://github.com/fenno03-web/argus-volkov/releases/latest/download/ARGUS-Volkov.apk'
+VOLKOV_APK = 'downloads/ARGUS-Volkov.apk'  # getekende APK, sleutel in projectbestanden volkov-signing
 VOLKOV_WEB = 'https://fenno03-web.github.io/argus-volkov/'
 VOLKOV_IOS = ''  # App Store-link zodra de app live staat
 
