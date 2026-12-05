@@ -28,7 +28,7 @@ LANG = 'nl'
 # Vertaalde pagina's: NL-bestand -> (Engels, Duits). De rest van de site blijft Nederlands.
 I18N = {'index.html': ('index.html', 'index.html'), 'diensten.html': ('services.html', 'leistungen.html'),
         'projecten.html': ('projects.html', 'projekte.html'), 'operators.html': ('operators.html', 'operators.html'),
-        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html'), 'waarom-matrix.html': ('why-matrix.html', 'warum-matrix.html'), 'soundcheck.html': ('soundcheck.html', 'soundcheck.html')}
+        'over.html': ('about.html', 'ueber-uns.html'), 'lichttafel.html': ('lighting-desk.html', 'lichtpult.html'), 'raad-de-show.html': ('guess-the-show.html', 'errate-die-show.html'), 'waarom-matrix.html': ('why-matrix.html', 'warum-matrix.html'), 'soundcheck.html': ('soundcheck.html', 'soundcheck.html'), 'call-time.html': ('call-time.html', 'call-time.html')}
 LANGS = ('nl', 'en', 'de')
 LOCALE = {'nl': 'nl_NL', 'en': 'en_GB', 'de': 'de_DE'}
 
@@ -174,7 +174,7 @@ def footer(extra_js=''):
       </div>
       <div>
         <h4>Pagina's</h4>
-        <ul><li><a href="waarom-matrix.html">{L3("Waarom MATRIX", "Why MATRIX", "Warum MATRIX")}</a></li><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="soundcheck.html">Soundcheck</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
+        <ul><li><a href="waarom-matrix.html">{L3("Waarom MATRIX", "Why MATRIX", "Warum MATRIX")}</a></li><li><a href="projecten.html">Projecten</a></li><li><a href="aftermovies.html">Aftermovies</a></li><li><a href="agenda.html">Agenda</a></li><li><a href="lichttafel.html">{L3("Neem de tafel over", "Take the desk", "Übernimm das Pult")}</a></li><li><a href="raad-de-show.html">{L3("Raad de show", "Guess the show", "Errate die Show")}</a></li><li><a href="over.html">Over</a></li><li><a href="operators.html">Operators</a></li><li><a href="soundcheck.html">Soundcheck</a></li><li><a href="call-time.html">Call time</a></li><li><a href="samenwerking-gtf.html">MATRIX × GTF</a></li><li><a href="aanvraag.html">Aanvraag</a></li><li><a href="voor-festivals.html">Festivals</a></li><li><a href="voor-carnaval.html">Carnaval</a></li><li><a href="voor-verenigingen.html">Verenigingen</a></li><li><a href="faq.html">FAQ</a></li><li><a href="woordenlijst.html">Woordenlijst</a></li><li><a href="argus.html">Argus Systems</a></li><li><a href="argus-roadmap.html">Argus roadmap</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
@@ -534,6 +534,146 @@ def soundcheck_page():
 </section>
 </main>
 {footer(chr(10) + '<script src="assets/js/soundcheck.js?v=' + ver('assets/js/soundcheck.js') + '"></script>')}'''
+
+
+CT_PAGE = 'call-time.html'
+
+
+def calltime_page():
+    """Call time: een hele showdag in twaalf momenten. Elke keuze telt voor een rol; aan het eind je rol en je eigen dag als cuelijst."""
+    import html as _h
+    o = lambda nl, en, de, r: {'t': L3(nl, en, de), 'r': r}
+    M = [
+        ('09:00', L3('De truck staat er. Je loopt het terrein op. Wat doe je eerst?', 'The truck is in. You walk onto the site. What do you do first?', 'Der Truck ist da. Du betrittst das Gelände. Was machst du zuerst?'),
+         [o('Rondlopen en de zichtlijnen vanuit het publiek bekijken.', 'Walk around and check the sightlines from the crowd.', 'Herumgehen und die Sichtlinien aus dem Publikum prüfen.', 'des'),
+          o('Laptop open, de patch nog één keer nalopen.', 'Laptop open, check the patch one more time.', 'Laptop auf, den Patch noch einmal durchgehen.', 'prg'),
+          o('De FOH-plek zoeken en de multi uitrollen.', 'Find the FOH spot and roll out the multicore.', 'Den FOH-Platz suchen und das Multicore ausrollen.', 'op'),
+          o('Naar de LED-wand: hoeveel pixels, welke processor?', 'Straight to the LED wall: how many pixels, which processor?', 'Zur LED-Wand: wie viele Pixel, welcher Prozessor?', 'vj'),
+          o('Kijken hoe het netwerk loopt, en wat je kunt automatiseren.', 'Check how the network runs, and what you could automate.', 'Schauen, wie das Netzwerk läuft und was sich automatisieren lässt.', 'dev')]),
+        ('10:30', L3('Het rigplot klopt niet met wat er hangt. Twee bars zitten anders.', 'The rig plot does not match what is hanging. Two bars are different.', 'Der Rigplot passt nicht zu dem, was hängt. Zwei Traversen sind anders.'),
+         [o('Het ontwerp bijschaven zodat het hier wél klopt.', 'Refine the design so it does fit here.', 'Das Design anpassen, damit es hier passt.', 'des'),
+          o('De fixtures opnieuw positioneren in je showfile.', 'Reposition the fixtures in your showfile.', 'Die Scheinwerfer im Showfile neu positionieren.', 'prg'),
+          o('Kijken wat het betekent voor wat je vanavond draait.', 'Work out what it means for what you run tonight.', 'Schauen, was es für heute Abend bedeutet.', 'op'),
+          o('Checken of je content nog over de wand valt zoals bedoeld.', 'Check whether your content still lands on the wall as intended.', 'Prüfen, ob dein Content noch wie geplant auf der Wand sitzt.', 'vj'),
+          o('Een tool bedenken die dit verschil voortaan vanzelf ziet.', 'Think up a tool that spots this difference automatically next time.', 'Ein Tool ausdenken, das diesen Unterschied künftig selbst erkennt.', 'dev')]),
+        ('12:00', L3('Lunch. Waar zit je?', 'Lunch. Where are you sitting?', 'Mittagessen. Wo sitzt du?'),
+         [o('Bij de productie, praten over het verloop van de avond.', 'With production, talking through the evening.', 'Bei der Produktion, den Abend durchsprechen.', 'des'),
+          o('Achter je laptop, met een broodje en je cuelijst.', 'Behind your laptop, with a sandwich and your cue list.', 'Hinter dem Laptop, mit Brötchen und Cueliste.', 'prg'),
+          o('Bij de crew. Een operator op een lege maag mist cues.', 'With the crew. An operator on an empty stomach misses cues.', 'Bei der Crew. Ein Operator mit leerem Magen verpasst Cues.', 'op'),
+          o('Terwijl de laatste clips renderen.', 'While the last clips render.', 'Während die letzten Clips rendern.', 'vj'),
+          o('Een script aan het schrijven voor wat vanochtend te lang duurde.', 'Writing a script for what took too long this morning.', 'Ein Skript schreiben für das, was heute Morgen zu lange gedauert hat.', 'dev')]),
+        ('14:00', L3('Er trekt een flinke bui over het terrein.', 'A heavy shower rolls over the site.', 'Ein kräftiger Schauer zieht übers Gelände.'),
+         [o('Kijken wat nat podium en grijze lucht met het beeld doen.', 'See what a wet stage and grey sky do to the picture.', 'Schauen, was nasse Bühne und grauer Himmel mit dem Bild machen.', 'des'),
+          o('Je presets alvast checken voor als het mistig blijft.', 'Check your presets in case it stays misty.', 'Deine Presets prüfen, falls es neblig bleibt.', 'prg'),
+          o('Tafel afdekken, rustig blijven, het komt goed.', 'Cover the desk, stay calm, it will be fine.', 'Pult abdecken, ruhig bleiben, das wird schon.', 'op'),
+          o('De wand feller zetten tegen het grijze daglicht.', 'Turn the wall up against the grey daylight.', 'Die Wand gegen das graue Tageslicht heller stellen.', 'vj'),
+          o('Een buienradar op je tweede scherm zetten.', 'Put a rain radar on your second screen.', 'Ein Regenradar auf den zweiten Bildschirm legen.', 'dev')]),
+        ('16:00', L3('Eindelijk een donker moment om te focussen.', 'Finally a dark moment to focus.', 'Endlich ein dunkler Moment zum Fokussieren.'),
+         [o('Elke positie afstemmen op de plek van de artiest.', 'Tune every position to where the artist will stand.', 'Jede Position auf den Platz des Artists abstimmen.', 'des'),
+          o('Positions en palettes netjes updaten, zodat alles meeloopt.', 'Update positions and palettes neatly, so everything follows.', 'Positionen und Paletten sauber updaten, damit alles mitläuft.', 'prg'),
+          o('Snel en strak, want je weet hoe weinig tijd het is.', 'Fast and tight, because you know how little time it is.', 'Schnell und sauber, weil du weißt, wie wenig Zeit es ist.', 'op'),
+          o('Kijken hoe het licht en de wand elkaar raken.', 'Watch how the light and the wall meet.', 'Schauen, wie Licht und Wand sich treffen.', 'vj'),
+          o('Wensen dat je fixtures zichzelf konden vinden.', 'Wish your fixtures could find themselves.', 'Dir wünschen, dass die Scheinwerfer sich selbst finden.', 'dev')]),
+        ('18:00', L3('De lichtman van de headliner komt binnen met zijn eigen showfile.', 'The headliner’s LD walks in with their own showfile.', 'Der LD des Headliners kommt mit eigenem Showfile.'),
+         [o('Vragen hoe zijn show bedoeld is, zodat het geheel klopt.', 'Ask how their show is meant to look, so the whole thing fits.', 'Fragen, wie seine Show gedacht ist, damit das Ganze passt.', 'des'),
+          o('Samen de patch mergen zonder iets kapot te maken.', 'Merge the patch together without breaking anything.', 'Gemeinsam den Patch mergen, ohne etwas kaputtzumachen.', 'prg'),
+          o('Hem een goede plek aan FOH geven en koffie.', 'Give them a good spot at FOH, and coffee.', 'Ihm einen guten Platz am FOH geben, und Kaffee.', 'op'),
+          o('Vragen of hij input wil op de wand.', 'Ask whether they want an input on the wall.', 'Fragen, ob er einen Input auf der Wand will.', 'vj'),
+          o('Kijken hoe zijn file in elkaar zit en wat je ervan leert.', 'See how their file is built, and what you can learn from it.', 'Schauen, wie sein File gebaut ist und was du daraus lernst.', 'dev')]),
+        ('20:00', L3('Deuren open. Wat is voor jou het mooiste moment?', 'Doors open. What is the best moment for you?', 'Einlass. Was ist für dich der schönste Moment?'),
+         [o('Het eerste publiek dat binnenkomt en het podium ziet.', 'The first crowd walking in and seeing the stage.', 'Das erste Publikum, das hereinkommt und die Bühne sieht.', 'des'),
+          o('Alles reageert precies zoals je het geprogrammeerd hebt.', 'Everything responds exactly as you programmed it.', 'Alles reagiert genau so, wie du es programmiert hast.', 'prg'),
+          o('Je eerste fader omhoog.', 'Your first fader up.', 'Dein erster Fader hoch.', 'op'),
+          o('Het eerste beeld op de wand.', 'The first image on the wall.', 'Das erste Bild auf der Wand.', 'vj'),
+          o('Je eigen tool die live meedraait.', 'Your own tool running live.', 'Dein eigenes Tool, das live mitläuft.', 'dev')]),
+        ('21:30', L3('De DJ gaat onverwacht van 128 naar 150 BPM.', 'The DJ unexpectedly jumps from 128 to 150 BPM.', 'Der DJ springt unerwartet von 128 auf 150 BPM.'),
+         [o('Mooi, de avond krijgt een tweede gezicht.', 'Nice, the night gets a second face.', 'Schön, der Abend bekommt ein zweites Gesicht.', 'des'),
+          o('Je effecten staan al op de BPM, dus het loopt mee.', 'Your effects are already on the BPM, so it follows.', 'Deine Effekte hängen schon an der BPM, also läuft es mit.', 'prg'),
+          o('Meetappen en meegaan, dat is het vak.', 'Tap along and go with it, that is the job.', 'Mittappen und mitgehen, das ist das Handwerk.', 'op'),
+          o('Je clips schieten mee op de nieuwe beat.', 'Your clips snap to the new beat.', 'Deine Clips springen auf den neuen Beat.', 'vj'),
+          o('Daarom pakt METRON het tempo gewoon van de CDJ’s.', 'That is why METRON just takes the tempo from the CDJs.', 'Deshalb holt METRON das Tempo einfach von den CDJs.', 'dev')]),
+        ('23:00', L3('De headliner bouwt op naar de drop.', 'The headliner builds towards the drop.', 'Der Headliner baut auf den Drop hin.'),
+         [o('Het moment waar je hele ontwerp voor gemaakt is.', 'The moment your whole design was made for.', 'Der Moment, für den dein ganzes Design gemacht ist.', 'des'),
+          o('Eén knop, en alles wat je voorbereidde valt op zijn plek.', 'One button, and everything you prepared falls into place.', 'Ein Knopf, und alles Vorbereitete fällt an seinen Platz.', 'prg'),
+          o('Hand op de flash, voelen wanneer het komt.', 'Hand on the flash, feeling when it comes.', 'Hand auf dem Flash, spüren, wann er kommt.', 'op'),
+          o('Wit op de wand, precies op de één.', 'White on the wall, right on the one.', 'Weiß auf der Wand, genau auf die Eins.', 'vj'),
+          o('Kijken of je tool het hoogtepunt goed doorgeeft.', 'Watch whether your tool passes the peak through cleanly.', 'Schauen, ob dein Tool den Höhepunkt sauber durchgibt.', 'dev')]),
+        ('00:30', L3('Midden in de set valt één spot uit.', 'Mid-set, one spot dies.', 'Mitten im Set fällt ein Spot aus.'),
+         [o('Niemand ziet het, want het ontwerp leunt niet op één lamp.', 'Nobody notices, because the design does not lean on one fixture.', 'Niemand merkt es, weil das Design nicht an einem Scheinwerfer hängt.', 'des'),
+          o('Even uit de selectie halen, en het effect loopt door.', 'Quickly take it out of the selection, and the effect runs on.', 'Kurz aus der Auswahl nehmen, und der Effekt läuft weiter.', 'prg'),
+          o('Doordraaien. De show gaat door.', 'Keep running. The show goes on.', 'Weiterfahren. Die Show geht weiter.', 'op'),
+          o('Het gat even opvullen met de wand.', 'Fill the gap with the wall for a moment.', 'Die Lücke kurz mit der Wand füllen.', 'vj'),
+          o('Noteren: hier wil je een melding voor.', 'Make a note: you want an alert for this.', 'Notieren: dafür willst du eine Meldung.', 'dev')]),
+        ('02:00', L3('Het laatste nummer.', 'The last track.', 'Der letzte Track.'),
+         [o('Alles terug naar dat ene beeld waarmee de avond begon.', 'Everything back to that one image the night started with.', 'Alles zurück zu dem einen Bild, mit dem der Abend begann.', 'des'),
+          o('De cue die je dagen geleden al klaarzette.', 'The cue you prepared days ago.', 'Der Cue, den du vor Tagen vorbereitet hast.', 'prg'),
+          o('Alles open. Laatste keer voluit.', 'Everything open. One last time, full out.', 'Alles auf. Ein letztes Mal voll.', 'op'),
+          o('Een bedankje van de artiest op de wand.', 'A thank-you from the artist on the wall.', 'Ein Dankeschön vom Artist auf der Wand.', 'vj'),
+          o('Je logt alvast hoe lang elk blok echt duurde.', 'You already log how long each block really lasted.', 'Du loggst schon, wie lange jeder Block wirklich dauerte.', 'dev')]),
+        ('03:00', L3('Huislicht aan. Wat neem je mee naar huis?', 'House lights on. What do you take home?', 'Saallicht an. Was nimmst du mit nach Hause?'),
+         [o('Een foto van het podium, voor de volgende keer.', 'A photo of the stage, for next time.', 'Ein Foto der Bühne, fürs nächste Mal.', 'des'),
+          o('Een back-up van de showfile. Twee, eigenlijk.', 'A backup of the showfile. Two, actually.', 'Ein Backup vom Showfile. Eigentlich zwei.', 'prg'),
+          o('Het gevoel van die ene drop.', 'The feeling of that one drop.', 'Das Gefühl von diesem einen Drop.', 'op'),
+          o('De opname van de wand.', 'The recording of the wall.', 'Die Aufnahme der Wand.', 'vj'),
+          o('Een lijstje met wat je volgende week gaat bouwen.', 'A list of what you will build next week.', 'Eine Liste mit dem, was du nächste Woche baust.', 'dev')]),
+    ]
+    roles = {
+        'des': {'n': L3('Ontwerper', 'Designer', 'Designer:in'), 'd': L3('Jij ziet het geheel voordat er één lamp hangt. Je vraagt bij elke keuze waarom hij hier past, en je wordt gelukkig van het moment dat het publiek binnenkomt.',
+                'You see the whole picture before a single fixture is hung. You ask of every choice why it fits here, and the moment the crowd walks in makes you happy.',
+                'Du siehst das Ganze, bevor ein Scheinwerfer hängt. Du fragst bei jeder Entscheidung, warum sie hier passt, und der Moment, in dem das Publikum hereinkommt, macht dich glücklich.'),
+                'h': 'lichtontwerp.html', 'l': L3('Zo ontwerpen wij', 'How we design', 'So designen wir')},
+        'prg': {'n': L3('Programmeur', 'Programmer', 'Programmierer:in'), 'd': L3('Voor jou is een show pas goed als hij vooraf al klopt. Palettes, presets, back-ups: alles staat waar het hoort, zodat de avond zelf rustig kan blijven.',
+                'For you a show is only good if it already works beforehand. Palettes, presets, backups: everything is where it belongs, so the night itself can stay calm.',
+                'Für dich ist eine Show erst gut, wenn sie vorher schon stimmt. Paletten, Presets, Backups: alles ist da, wo es hingehört, damit der Abend ruhig bleiben kann.'),
+                'h': 'lichtprogrammeur.html', 'l': L3('Over programmeren', 'About programming', 'Über Programmierung')},
+        'op': {'n': 'Operator', 'd': L3('Jij leeft voor het moment zelf. Hand op de fader, oog op de artiest en het publiek. Als er iets misgaat blijf je rustig, want de show gaat door.',
+                'You live for the moment itself. Hand on the fader, eye on the artist and the crowd. When something goes wrong you stay calm, because the show goes on.',
+                'Du lebst für den Moment selbst. Hand am Fader, Blick auf Artist und Publikum. Wenn etwas schiefgeht, bleibst du ruhig, denn die Show geht weiter.'),
+                'h': 'operators.html', 'l': L3('Achter de tafel', 'Behind the desk', 'Am Pult')},
+        'vj': {'n': 'VJ', 'd': L3('Jij denkt in beeld en beweging. De wand is je canvas en de beat je klok. Licht en video horen voor jou bij elkaar, niet naast elkaar.',
+                'You think in image and motion. The wall is your canvas and the beat your clock. For you, light and video belong together, not side by side.',
+                'Du denkst in Bild und Bewegung. Die Wand ist deine Leinwand und der Beat deine Uhr. Licht und Video gehören für dich zusammen, nicht nebeneinander.'),
+                'h': 'vj-visuals.html', 'l': L3('VJ en visuals', 'VJ and visuals', 'VJ und Visuals')},
+        'dev': {'n': L3('Toolbouwer', 'Toolbuilder', 'Toolbauer:in'), 'd': L3('Jij ziet op elke show wat sneller, slimmer of veiliger kan, en je gaat het bouwen ook. Precies zo is ARGUS Systems ontstaan.',
+                'At every show you see what could be faster, smarter or safer, and then you actually build it. That is exactly how ARGUS Systems was born.',
+                'Auf jeder Show siehst du, was schneller, schlauer oder sicherer geht, und dann baust du es auch. Genau so ist ARGUS Systems entstanden.'),
+                'h': 'argus.html', 'l': L3('Naar ARGUS', 'To ARGUS', 'Zu ARGUS')},
+    }
+    blob = _h.escape(json.dumps({'m': [{'tc': tc, 'q': q, 'a': a} for tc, q, a in M], 'r': roles}, ensure_ascii=False))
+    title = L3('Call time: welke rol past bij jou? | MATRIX E.I.L.', 'Call time: which role suits you? | MATRIX E.I.L.', 'Call time: welche Rolle passt zu dir? | MATRIX E.I.L.')
+    desc = L3('Draai een hele showdag mee, van 09:00 tot 03:00, in twaalf momenten. Ben jij ontwerper, programmeur, operator, VJ of toolbouwer?',
+              'Run a whole show day, from 09:00 to 03:00, in twelve moments. Are you a designer, programmer, operator, VJ or toolbuilder?',
+              'Erlebe einen ganzen Showtag, von 09:00 bis 03:00, in zwölf Momenten. Bist du Designer:in, Programmierer:in, Operator, VJ oder Toolbauer:in?')
+    return f'''{head(title, desc)}
+<body class="page-svc ct-page">
+{header(CT_PAGE)}
+<main>
+<section class="section page-top ct" data-cue="Q1" data-cue-name="Call time" data-ct="{blob}">
+  <div class="wrap">
+    {cue_head('Q1', 'Call time', '09:00 → 03:00')}
+    <div class="intro-line">
+      <h1 class="title reveal">{L3('Welke rol<br><em>past bij jou?</em>', 'Which role<br><em>suits you?</em>', 'Welche Rolle<br><em>passt zu dir?</em>')}</h1>
+      <p class="lead reveal">{L3('Een showdag, van de truck tot het huislicht. Twaalf momenten, steeds vijf keuzes. Aan het eind weet je waar jij staat als de deuren opengaan.',
+                                 'One show day, from the truck to the house lights. Twelve moments, five choices each. At the end you know where you stand when the doors open.',
+                                 'Ein Showtag, vom Truck bis zum Saallicht. Zwölf Momente, jeweils fünf Möglichkeiten. Am Ende weißt du, wo du stehst, wenn die Türen aufgehen.')}</p>
+    </div>
+    <div class="ct-box reveal">
+      <div class="ct-sky"><canvas class="ct-cv" aria-hidden="true"></canvas><div class="ct-clock"><span>TC</span><b>08:00</b></div><div class="ct-steps"></div></div>
+      <div class="ct-body">
+        <div class="ct-intro"><button type="button" class="btn fill ct-go">{L3('Call time: 09:00', 'Call time: 09:00', 'Call time: 09:00')}</button><p>{L3('Een paar minuten. Kies wat jij echt zou doen, niet wat goed klinkt.', 'A few minutes. Pick what you would really do, not what sounds right.', 'Ein paar Minuten. Wähle, was du wirklich tun würdest, nicht was gut klingt.')}</p></div>
+        <div class="ct-q" hidden><h2 class="ct-text"></h2><div class="ct-opts"></div></div>
+        <div class="ct-end" hidden>
+          <p class="ct-kicker">{L3('Jouw rol', 'Your role', 'Deine Rolle')}</p><h2 class="ct-role"></h2><p class="ct-desc"></p>
+          <div class="ct-bars"></div>
+          <div class="btns"><a class="btn fill ct-more" href="#"></a><a class="btn" href="soundcheck.html">{L3('Doe ook de soundcheck', 'Also run the soundcheck', 'Mach auch den Soundcheck')}</a><button type="button" class="btn ct-share">{L3('Deel je rol', 'Share your role', 'Rolle teilen')}</button><button type="button" class="btn ct-again">{L3('Nieuwe showdag', 'New show day', 'Neuer Showtag')}</button></div>
+          <details class="ct-log"><summary>{L3('Jouw showdag als cuelijst', 'Your show day as a cue list', 'Dein Showtag als Cueliste')}</summary><ol></ol></details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+{footer(chr(10) + '<script src="assets/js/calltime.js?v=' + ver('assets/js/calltime.js') + '"></script>')}'''
 
 
 def desk_teaser(q):
@@ -2783,7 +2923,7 @@ def aanvraag():
 PAGES = {'index.html': home, 'diensten.html': diensten, 'projecten.html': projecten, 'over.html': over,
          'argus.html': argus, 'privacy.html': privacy, '404.html': not_found,
          'operators.html': operators, 'faq.html': faq, 'woordenlijst.html': woordenlijst,
-         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page, WHY_PAGE: why_page, SC_PAGE: soundcheck_page}
+         'samenwerking-gtf.html': gtf, 'aanvraag.html': aanvraag, METRON_BETA: metron_beta, FILMS_PAGE: aftermovies, ROADMAP_PAGE: argus_roadmap, AGENDA_PAGE: agenda, METRON_DL: metron_download, VOLKOV_PAGE: volkov_page, DESK_PAGE: desk_page, QUIZ_PAGE: quiz_page, WHY_PAGE: why_page, SC_PAGE: soundcheck_page, CT_PAGE: calltime_page}
 for _s in STORIES:
     if _s not in {p[0] for p in PROJECTS}:
         PAGES[f'project-{_s}.html'] = (lambda k: lambda: story_page(k))(_s)
