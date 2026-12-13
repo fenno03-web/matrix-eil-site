@@ -225,3 +225,33 @@ F = {
     'fail_link': ('Stuur je aanvraag per mail', 'Send your request by email', 'Schick deine Anfrage per Mail'),
     'fail_tail': (', dan staat alles er al in.', ', everything is already filled in.', ', dann steht schon alles drin.'),
 }
+
+# ---------------------------------------------------------------- Veelgestelde vragen (boven de demo-aanvraag)
+FAQ_NAME = ('Vragen', 'Questions', 'Fragen')
+FAQ_TITLE = ('Wat je wilt<br><em>weten.</em>', 'What you want<br><em>to know.</em>', 'Was du wissen<br><em>willst.</em>')
+FAQ = [
+    (('Kan ik overstappen vanuit Rentman?', 'Can I switch from Rentman?', 'Kann ich von Rentman umsteigen?'),
+     ('Ja. AXIS haalt je account rechtstreeks op uit Rentman: mappen, materiaal, sets, accessoires, serienummers, voorraad en foto’s, en als je wilt ook relaties, contactpersonen, medewerkers en voertuigen. Kom je ergens anders vandaan, dan importeer je via CSV.',
+      'Yes. AXIS fetches your account straight from Rentman: folders, equipment, sets, accessories, serial numbers, stock and photos, and if you like also contacts, contact persons, staff and vehicles. Coming from somewhere else? Import through CSV.',
+      'Ja. AXIS holt dein Konto direkt aus Rentman: Ordner, Material, Sets, Zubehör, Seriennummern, Bestand und Fotos, auf Wunsch auch Kontakte, Ansprechpartner, Mitarbeiter und Fahrzeuge. Kommst du von woanders, importierst du per CSV.')),
+    (('Wat kost AXIS?', 'What does AXIS cost?', 'Was kostet AXIS?'),
+     ('AXIS werkt met een licentie per module, dus je betaalt voor wat je gebruikt. Wat dat voor jouw bedrijf betekent, hoor je in de demo.',
+      'AXIS is licensed per module, so you pay for what you use. What that means for your company, you hear in the demo.',
+      'AXIS wird pro Modul lizenziert, du zahlst also für das, was du nutzt. Was das für deine Firma bedeutet, erfährst du in der Demo.')),
+    (('Waar staan mijn gegevens?', 'Where is my data stored?', 'Wo liegen meine Daten?'),
+     ('In een datacenter in de EU (Frankfurt). Rechten stel je per rol in, tweestapsverificatie kun je voor iedereen verplichten, en je exporteert al je gegevens zelf wanneer je wilt.',
+      'In a data centre in the EU (Frankfurt). You set permissions per role, can make two-step verification mandatory for everyone, and export all your data yourself whenever you want.',
+      'In einem Rechenzentrum in der EU (Frankfurt). Rechte stellst du pro Rolle ein, die Zwei-Faktor-Anmeldung kannst du für alle zur Pflicht machen, und du exportierst alle deine Daten selbst, wann du willst.')),
+    (('Werkt het op de telefoon en zonder internet?', 'Does it work on a phone and without internet?', 'Läuft es auf dem Handy und ohne Internet?'),
+     ('AXIS draait in de browser en zet je als app op je telefoon of tablet. Scannen in het magazijn gaat door als de verbinding wegvalt en wordt daarna bijgewerkt.',
+      'AXIS runs in the browser and installs as an app on your phone or tablet. Scanning in the warehouse carries on when the connection drops and syncs afterwards.',
+      'AXIS läuft im Browser und lässt sich als App auf Handy oder Tablet installieren. Das Scannen im Lager läuft weiter, wenn die Verbindung abbricht, und wird danach abgeglichen.')),
+    (('Beslist de AI dingen zonder mij?', 'Does the AI decide things without me?', 'Entscheidet die KI ohne mich?'),
+     ('Nee. De AI zet een concept klaar en laat zien waar het vandaan komt. Er staat pas iets in je project als jij het hebt goedgekeurd. Je kunt AXIS ook helemaal zonder AI gebruiken.',
+      'No. The AI prepares a draft and shows where it came from. Nothing lands in your project until you have approved it. You can also use AXIS without AI altogether.',
+      'Nein. Die KI bereitet einen Entwurf vor und zeigt, woher er stammt. In deinem Projekt steht erst etwas, wenn du es freigegeben hast. Du kannst AXIS auch ganz ohne KI nutzen.')),
+    (('Heb ik de andere ARGUS-tools nodig?', 'Do I need the other ARGUS tools?', 'Brauche ich die anderen ARGUS-Tools?'),
+     ('Nee. AXIS staat op zichzelf. De showtools zijn er voor wie ook op de vloer met ARGUS wil werken.',
+      'No. AXIS stands on its own. The show tools are there for those who also want to work with ARGUS on the floor.',
+      'Nein. AXIS steht für sich. Die Show-Tools sind für alle da, die auch auf der Fläche mit ARGUS arbeiten wollen.')),
+]

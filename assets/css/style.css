@@ -2146,6 +2146,9 @@ body.bright main { filter: brightness(1.6) contrast(.8); transition: filter .2s;
 .ax-eco-note { margin: 16px 0 0; font-size: 14.5px; color: var(--muted); }
 .ax-eco-note a { color: var(--fg); }
 
+.ax-faq { background: #070605; border-block: 1px solid var(--ax-line); }
+.ax-faq .qa summary { font-size: clamp(18px, 1.5vw, 22px); padding: 20px 0; }
+.ax-faq .qa div { font-weight: 400; font-size: 16.5px; line-height: 1.6; }
 .ax-form::before { content: "ARGUS · AXIS · DEMO"; }
 
 @media (max-width: 1000px) {

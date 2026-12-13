@@ -1748,6 +1748,10 @@ def axis_page():
         f'<a class="ax-eco-tool" style="--c:{col};--r:{n + 4}" href="{tool_href(slug)}"><b>{tools[slug][1]}</b><span>{t(role)}</span></a>'
         for n, (slug, col, _span, role) in enumerate(AX.ECO))
     steps = ''.join(f'<li><b>{n + 1:02d}</b><span>{t(st)}</span></li>' for n, st in enumerate(AX.STEPS))
+    faq_items = ''.join(f'<details class="qa reveal"><summary><span class="qn">{n + 1:02d}</span>{t(q)}</summary><div><p>{t(a)}</p></div></details>'
+                        for n, (q, a) in enumerate(AX.FAQ))
+    faq_ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': t(q), 'acceptedAnswer': {'@type': 'Answer', 'text': t(a)}} for q, a in AX.FAQ]}
     f_ = AX.F
     opt = f'<em>{t(f_["opt"])}</em>'
     now_opts = ''.join(f'<option value="{o[0]}">{t(o)}</option>' for o in f_['now_opts'])
@@ -1757,7 +1761,7 @@ def axis_page():
     ld = [ORG, crumbs(('ARGUS Systems', 'argus.html'), ('AXIS', AXIS_PAGE)),
           {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'ARGUS AXIS', 'description': meta,
            'applicationCategory': 'BusinessApplication', 'operatingSystem': 'Web', 'inLanguage': ['nl', 'en', 'de', 'fr'],
-           'publisher': {'@id': BASE + '#matrix'}, 'url': BASE + AXIS_PAGE, 'image': BASE + 'assets/img/axis/og.jpg'}]
+           'publisher': {'@id': BASE + '#matrix'}, 'url': BASE + AXIS_PAGE, 'image': BASE + 'assets/img/axis/og.jpg'}, faq_ld]
     return f'''{head(title, meta, 'assets/img/axis/og.jpg', 'assets/img/argus/favicon.png', ld)}
 <body class="argus-page tool-page tp-gold axis-page">
 {header(AXIS_PAGE)}
@@ -1845,10 +1849,18 @@ def axis_page():
   </div>
 </section>
 
-<section class="section tp-beta ax-demo" id="demo" data-cue="Q6" data-cue-name="{t(AX.Q6_NAME)}">
+<section class="section ax-faq" data-cue="Q6" data-cue-name="{t(AX.FAQ_NAME)}">
+  <div class="wrap">
+    {cue_head('Q6', t(AX.FAQ_NAME))}
+    <h2 class="title reveal">{t(AX.FAQ_TITLE)}</h2>
+    <div class="faq">{faq_items}</div>
+  </div>
+</section>
+
+<section class="section tp-beta ax-demo" id="demo" data-cue="Q7" data-cue-name="{t(AX.Q6_NAME)}">
   <div class="wrap">
     <span id="beta"></span>
-    {cue_head('Q6', t(AX.Q6_NAME), t(AX.Q6_TC))}
+    {cue_head('Q7', t(AX.Q6_NAME), t(AX.Q6_TC))}
     <div class="tp-beta-grid">
       <div class="reveal">
         <h2 class="title">{t(AX.Q6_TITLE)}</h2>
@@ -1884,7 +1896,7 @@ def axis_page():
   </div>
 </section>
 
-{tool_more(idx, 'Q7')}
+{tool_more(idx, 'Q8')}
 <div id="contact"></div>
 </main>
 {footer(chr(10) + '<script src="assets/js/argus.js?v=' + ver('assets/js/argus.js') + '"></script>' + chr(10) + '<script src="assets/js/axis.js?v=' + ver('assets/js/axis.js') + '" defer></script>')}'''
