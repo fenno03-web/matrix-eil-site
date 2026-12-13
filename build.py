@@ -2941,6 +2941,20 @@ for _d in DIENSTEN:
 for _i, _p in enumerate(PROJECTS):
     PAGES[f'project-{_p[0]}.html'] = (lambda i: lambda: project_page(i))(_i)
 
+
+def _contact_anchor(fn):
+    """De Contact-knop in het menu wijst naar #contact. Pagina's zonder contactblok krijgen
+    een anker vlak boven de footer (met de contactgegevens), net als privacy en de tool-pagina's."""
+    def page():
+        html = fn()
+        if 'id="contact"' not in html:
+            html = html.replace('</main>', '<div id="contact"></div>\n</main>', 1)
+        return html
+    return page
+
+
+PAGES = {_n: _contact_anchor(_f) for _n, _f in PAGES.items()}
+
 import re
 
 _TR = sorted(((nl.replace('{N}', str(len(SHOWLOG))), en.replace('{N}', str(len(SHOWLOG))), de.replace('{N}', str(len(SHOWLOG))))
