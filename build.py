@@ -3013,6 +3013,57 @@ def localize(html, lang):
     return re.sub(r'\b(href|src|data-cover|data-href|poster)="([^"]*)"', fix, html)
 
 
+def image_size(path):
+    """Breedte en hoogte van een PNG, JPEG of WebP uit de header (zonder extra bibliotheken)."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if data[:8] == b'\x89PNG\r\n\x1a\n':
+        return int.from_bytes(data[16:20], 'big'), int.from_bytes(data[20:24], 'big')
+    if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        kind = data[12:16]
+        if kind == b'VP8X':
+            return 1 + int.from_bytes(data[24:27], 'little'), 1 + int.from_bytes(data[27:30], 'little')
+        if kind == b'VP8 ':
+            return int.from_bytes(data[26:28], 'little') & 0x3FFF, int.from_bytes(data[28:30], 'little') & 0x3FFF
+        if kind == b'VP8L':
+            b = int.from_bytes(data[21:25], 'little')
+            return (b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1
+        return None
+    if data[:2] == b'\xff\xd8':
+        i = 2
+        while i < len(data) - 9:
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return int.from_bytes(data[i + 7:i + 9], 'big'), int.from_bytes(data[i + 5:i + 7], 'big')
+            i += 2 + int.from_bytes(data[i + 2:i + 4], 'big')
+    return None
+
+
+def img_dims(html, out_path):
+    """Zet width/height (echte afmetingen van het bestand) op elke <img> die ze nog mist,
+    zodat de browser ruimte reserveert en de pagina niet verspringt tijdens het laden.
+    De CSS zet height:auto op img, dus de weergave verandert niet."""
+    def fix(m):
+        tag = m.group(0)
+        if re.search(r'\swidth=', tag) or re.search(r'\sheight=', tag):
+            return tag
+        src = re.search(r'\ssrc="([^"]+)"', tag)
+        if not src or re.match(r'^(?:[a-z]+:|//|\{)', src.group(1)):
+            return tag
+        url = src.group(1).split('?')[0].split('#')[0]
+        f = ROOT / url.lstrip('/') if url.startswith('/') else (out_path.parent / url)
+        size = image_size(f)
+        if not size or not all(size):
+            return tag
+        return tag[:4] + f' width="{size[0]}" height="{size[1]}"' + tag[4:]
+    return re.sub(r'<img\s[^>]*>', fix, html)
+
+
 def fix_404(html):
     """GitHub Pages serveert 404.html op elk ontbrekend pad (ook /en/... of /a/b/c).
     Relatieve links breken daar, dus maak ze root-absoluut. Taalknoppen gaan naar de
@@ -3025,6 +3076,8 @@ def fix_404(html):
     html = re.sub(r'\b(href|src|data-cover|data-href|poster)="([^"]*)"', fix, html)
     for l in LANGS[1:]:
         html = html.replace(f'href="/{l}/404.html"', f'href="/{l}/"')
+    # Geen canonical op de 404: die pagina hoort niet in de index
+    html = re.sub(r'\n<link rel="canonical" href="[^"]*">', '', html)
     return html.replace('content="index, follow"', 'content="noindex"')
 
 if __name__ == '__main__':
@@ -3034,14 +3087,14 @@ if __name__ == '__main__':
         out = fn()
         if name == '404.html':
             out = fix_404(out)
-        (ROOT / name).write_text(out)
+        (ROOT / name).write_text(img_dims(out, ROOT / name))
     for LANG in LANGS[1:]:
         (ROOT / LANG).mkdir(exist_ok=True)
         for name in PAGES:
             if name == '404.html' or not has_lang(LANG, name):
                 continue
             CURRENT = name
-            (ROOT / lang_path(LANG, name)).write_text(localize(PAGES[name](), LANG))
+            (ROOT / lang_path(LANG, name)).write_text(img_dims(localize(PAGES[name](), LANG), ROOT / lang_path(LANG, name)))
     LANG = 'nl'
     today = datetime.date.today().isoformat()
     locs = [n for n in PAGES if n != '404.html'] + [lang_path(l, n) for l in LANGS[1:] for n in PAGES if n != '404.html' and has_lang(l, n)]
