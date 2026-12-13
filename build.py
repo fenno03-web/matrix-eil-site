@@ -1433,7 +1433,8 @@ def argus_stages():
 def argus():
     tools = (ROOT / 'src' / 'argus-tools.html').read_text()
     for _t in ARGUS_TOOLS[:4]:
-        tools = re.sub(rf'(id="{_t[0]}".*?</ul>)', lambda m, t=_t: m.group(1) + (f'\n      <a class="btn tool-more" href="{tool_href(t[0])}">Meer over {t[1]} · word bèta-tester</a>' if t[0] != 'metron' else
+        tools = re.sub(rf'(id="{_t[0]}".*?</ul>)', lambda m, t=_t: m.group(1) + (f'\n      <a class="btn tool-more" href="{tool_href(t[0])}">{T("Meer over AXIS · vraag een demo aan", "More about AXIS · request a demo", "Mehr über AXIS · Demo anfragen")}</a>' if t[0] == 'axis' else
+        f'\n      <a class="btn tool-more" href="{tool_href(t[0])}">Meer over {t[1]} · word bèta-tester</a>' if t[0] != 'metron' else
         f'\n      <div class="tool-more-row"><a class="btn fill tool-more" href="{METRON_BETA}">{T("Meld je aan voor de METRON beta", "Sign up for the METRON beta")}</a><a class="link-arrow" href="{tool_href(t[0])}">{T("Meer over METRON", "More about METRON")}</a></div>'), tools, count=1, flags=re.S)
     return f'''{head("ARGUS Systems | MATRIX E.I.L.", "ARGUS Systems is de softwaretak van MATRIX E.I.L.: CHRONOS, AXIS, METRON, HOROS, BIFROST, VISUAL INTELLIGENCE, HYPERION, TREEHOUSE, TARTARUS, KANON, IRIS en CERBERUS. Software voor licht, video en productie, gebouwd vanuit de praktijk.", "assets/img/chronos-overzicht.jpg", "assets/img/argus/favicon.png")}
 <body class="argus-page">
@@ -1803,7 +1804,7 @@ def axis_page():
   </div>
 </section>
 
-<section class="section ax-tour" data-cue="Q4" data-cue-name="{t(AX.Q4_NAME)}">
+<section class="section ax-tour" id="impressie" data-cue="Q4" data-cue-name="{t(AX.Q4_NAME)}">
   <div class="wrap">
     {cue_head('Q4', t(AX.Q4_NAME), f'{len(AX.TOUR)} ' + T('schermen', 'screens', 'Bildschirme'))}
     <div class="intro-line">
@@ -1846,6 +1847,7 @@ def axis_page():
 
 <section class="section tp-beta ax-demo" id="demo" data-cue="Q6" data-cue-name="{t(AX.Q6_NAME)}">
   <div class="wrap">
+    <span id="beta"></span>
     {cue_head('Q6', t(AX.Q6_NAME), t(AX.Q6_TC))}
     <div class="tp-beta-grid">
       <div class="reveal">
