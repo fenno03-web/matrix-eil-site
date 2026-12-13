@@ -291,7 +291,7 @@ def show_map(q):
       </div>
       <div class="mp-map reveal">
         <button type="button" class="mp-zoom">{L3('Zoom op Zuid-Limburg', 'Zoom into South Limburg', 'Auf Süd-Limburg zoomen')}</button>
-        <svg viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" data-full="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" data-zoom="{zx0:.0f} {zy0:.0f} {zw:.0f} {zh:.0f}" role="img" aria-label="{L3('Kaart met de plekken waar MATRIX shows draaide', 'Map of places where MATRIX ran shows', 'Karte der Orte, an denen MATRIX Shows gefahren hat')}">
+        <svg viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" data-full="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" data-zoom="{zx0:.0f} {zy0:.0f} {zw:.0f} {zh:.0f}" role="group" aria-label="{L3('Kaart met de plekken waar MATRIX shows draaide', 'Map of places where MATRIX ran shows', 'Karte der Orte, an denen MATRIX Shows gefahren hat')}">
           <defs><pattern id="mp-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="rgba(239,233,223,.16)"/></pattern></defs>
           <path class="mp-land mp-de" d="{nl_map.DE}"/><path class="mp-land mp-be" d="{nl_map.BE}"/>
           <path class="mp-land mp-nl" d="{nl_map.NL}"/><path class="mp-nl-dots" d="{nl_map.NL}" fill="url(#mp-dots)"/>
@@ -864,7 +864,7 @@ def headliners():
     return f'''
 <section class="headliners" id="festivals" data-cue="Q1.5" data-cue-name="Headliners" aria-roledescription="carousel" aria-label="Uitgelichte festivals">
   <div class="hl-stage">{slides}
-    <div class="hl-tabs wrap" role="tablist">{tabs}</div>
+    <div class="hl-tabs wrap">{tabs}</div>
   </div>
 </section>
 
@@ -2216,7 +2216,7 @@ def privacy():
 <section class="section page-top" data-cue="Q1" data-cue-name="Privacy">
   <div class="wrap narrow prose">
     <span class="tag"><b>§</b> Privacy</span>
-    <h2>Privacy</h2>
+    <h1>Privacy</h1>
     <p>MATRIX E.I.L. verzamelt via deze website alleen persoonsgegevens als je die zelf invult, zoals bij een bèta-aanmelding of in het contactformulier. Er worden geen tracking- of advertentiecookies gebruikt. Neem je contact op via e-mail of telefoon, dan gebruiken we je gegevens alleen om je bericht te beantwoorden.</p>
     <p>Stuur je een bericht via het contactformulier, dan worden je naam, e-mailadres, je bericht en wat je verder invult opgeslagen in onze database bij Supabase en naar ons e-mailadres gestuurd. Je krijgt zelf een bevestiging per mail. We gebruiken die gegevens alleen om je bericht te beantwoorden. Wil je dat we ze verwijderen? Mail ons.</p>
     <p>Meld je je aan als bèta-tester voor een ARGUS-tool, dan worden je naam, e-mailadres en antwoorden via de formulierdienst FormSubmit naar ons e-mailadres gestuurd. We gebruiken die gegevens alleen om contact met je op te nemen over de bèta en bewaren ze niet langer dan nodig. Wil je dat we ze verwijderen? Mail ons.</p>
