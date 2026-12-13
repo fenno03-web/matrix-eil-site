@@ -3013,11 +3013,28 @@ def localize(html, lang):
     return re.sub(r'\b(href|src|data-cover|data-href|poster)="([^"]*)"', fix, html)
 
 
+def fix_404(html):
+    """GitHub Pages serveert 404.html op elk ontbrekend pad (ook /en/... of /a/b/c).
+    Relatieve links breken daar, dus maak ze root-absoluut. Taalknoppen gaan naar de
+    home van die taal (er is geen en/404.html), en de pagina hoort niet in Google."""
+    def fix(m):
+        attr, url = m.group(1), m.group(2)
+        if not url or re.match(r'^(?:[a-z]+:|/|#|\{)', url):
+            return m.group(0)
+        return f'{attr}="/{url}"'
+    html = re.sub(r'\b(href|src|data-cover|data-href|poster)="([^"]*)"', fix, html)
+    for l in LANGS[1:]:
+        html = html.replace(f'href="/{l}/404.html"', f'href="/{l}/"')
+    return html.replace('content="index, follow"', 'content="noindex"')
+
 if __name__ == '__main__':
     import datetime
     for name, fn in PAGES.items():
         CURRENT = name
-        (ROOT / name).write_text(fn())
+        out = fn()
+        if name == '404.html':
+            out = fix_404(out)
+        (ROOT / name).write_text(out)
     for LANG in LANGS[1:]:
         (ROOT / LANG).mkdir(exist_ok=True)
         for name in PAGES:
