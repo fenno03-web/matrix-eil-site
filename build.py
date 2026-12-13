@@ -1032,7 +1032,7 @@ def metron_signal():
   <div class="mt-top"><span class="mt-live"><i></i>{L('Inkomend signaal', 'Incoming signal', 'Eingehendes Signal')}</span><span class="mt-src">PRO DJ LINK</span>
     <button class="mt-x" type="button" aria-label="{L('Verkleinen', 'Minimise', 'Minimieren')}">×</button></div>
   <div class="mt-body">
-    <div class="mt-id"><img src="assets/img/argus/metron-logo.png" alt="ARGUS Metron" width="891" height="414" loading="lazy"><span class="mt-state">{L('Beta open', 'Beta open', 'Beta offen')}</span></div>
+    <div class="mt-id"><img src="assets/img/argus/metron-logo.webp" alt="ARGUS Metron" width="891" height="414" loading="lazy"><span class="mt-state">{L('Beta open', 'Beta open', 'Beta offen')}</span></div>
     <div class="mt-bpm" aria-hidden="true"><span class="mt-v">000.0</span><small>BPM · <b class="mt-lock">{L('zoeken', 'syncing', 'sucht')}</b></small></div>
   </div>
   <div class="mt-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1395,7 +1395,7 @@ def argus_cards():
       </article>'''
     cards += f'''
       <article class="ac acc-gold reveal" id="volkov">
-        <div class="ac-logo"><img src="assets/img/argus/volkov-logo.png" alt="ARGUS Volkov" loading="lazy"></div>
+        <div class="ac-logo"><img src="assets/img/argus/volkov-logo.webp" alt="ARGUS Volkov" loading="lazy"></div>
         <span class="st st-live">{L3('Gratis · download', 'Free · download', 'Kostenlos · Download')}</span>
         <h3>{L3('Je team live op de kaart.', 'Your team live on the map.', 'Dein Team live auf der Karte.')}</h3>
         <p>{L3('Een live teamkaart voor airsoft en milsim. Je kant ziet je live, de tegenpartij nooit. Markers, alerts, chat en een GERAAKT-knop.',
@@ -1831,7 +1831,7 @@ def metron_download():
   <div class="wrap">
     <div class="mb-copy">
       <nav class="tp-crumbs reveal" aria-label="{T('Kruimelpad', 'Breadcrumb')}"><a href="argus.html">ARGUS Systems</a><span>/</span><a href="argus-metron.html">METRON</a><span>/</span><b>Download</b></nav>
-      <img class="mb-logo reveal" src="assets/img/argus/metron-logo.png" alt="ARGUS Metron" width="891" height="414">
+      <img class="mb-logo reveal" src="assets/img/argus/metron-logo.webp" alt="ARGUS Metron" width="891" height="414">
       <h1 class="reveal">{T('Download <em>METRON</em>', 'Download <em>METRON</em>')}</h1>
       <p class="lead reveal">{T('Ben je toegelaten tot de beta? Download hier de nieuwste versie. Je hebt je beta-key nodig om METRON te starten.',
                                 'Accepted to the beta? Download the latest version here. You need your beta key to start METRON.')}</p>
@@ -1907,7 +1907,7 @@ def volkov_page():
   <div class="wrap">
     <div class="mb-copy">
       <nav class="tp-crumbs reveal" aria-label="{T('Kruimelpad', 'Breadcrumb', 'Brotkrumen')}"><a href="argus.html">ARGUS Systems</a><span>/</span><b>VOLKOV</b></nav>
-      <img class="mb-logo vk-logo reveal" src="assets/img/argus/volkov-logo.png" alt="ARGUS Volkov" width="900" height="300">
+      <img class="mb-logo vk-logo reveal" src="assets/img/argus/volkov-logo.webp" alt="ARGUS Volkov" width="900" height="300">
       <h1 class="reveal">{T('Je team <em>live</em> op de kaart', 'Your team <em>live</em> on the map', 'Dein Team <em>live</em> auf der Karte')}</h1>
       <p class="lead reveal">{T('De live teamkaart voor airsoft en milsim. Zie waar je squad is, zet markers, stuur alerts en meld GERAAKT, zonder portofoon-chaos. Gratis, voor Android, iPhone en in de browser.',
                                 'The live team map for airsoft and milsim. See where your squad is, drop markers, send alerts and call HIT, without radio chaos. Free, for Android, iPhone and in the browser.', 'Die Live-Teamkarte für Airsoft und Milsim. Sieh, wo dein Squad ist, setz Marker, schick Alerts und melde GETROFFEN, ohne Funkchaos. Kostenlos, für Android, iPhone und im Browser.')}</p>
@@ -1918,7 +1918,7 @@ def volkov_page():
       </div>
       <p class="tp-alt reveal">{T('Altijd de nieuwste versie. Gratis, zonder advertenties.', 'Always the latest version. Free, no ads.', 'Immer die neueste Version. Kostenlos, ohne Werbung.')}</p>
     </div>
-    <div class="vk-phone reveal" aria-hidden="true"><img src="assets/img/argus/volkov-icon.png" alt="" width="420" height="420"><span>LIVE · SQUAD · 4G</span></div>
+    <div class="vk-phone reveal" aria-hidden="true"><img src="assets/img/argus/volkov-icon.webp" alt="" width="420" height="420"><span>LIVE · SQUAD · 4G</span></div>
   </div>
 </section>
 
@@ -2095,7 +2095,7 @@ def metron_beta():
   <div class="wrap">
     <div class="mb-copy">
       <nav class="tp-crumbs reveal" aria-label="{T('Kruimelpad', 'Breadcrumb')}"><a href="argus.html">ARGUS Systems</a><span>/</span><a href="argus-metron.html">METRON</a><span>/</span><b>Beta</b></nav>
-      <img class="mb-logo reveal" src="assets/img/argus/metron-logo.png" alt="ARGUS Metron" width="891" height="414">
+      <img class="mb-logo reveal" src="assets/img/argus/metron-logo.webp" alt="ARGUS Metron" width="891" height="414">
       <h1 class="reveal">ARGUS Metron <em>beta</em></h1>
       <p class="lead reveal">{T('Het tempo van de DJ, automatisch in je lichttafel. METRON leest de Pioneer CDJ’s via Pro DJ Link of luistert naar de audio, en stuurt de BPM rechtstreeks naar je grandMA3 of Chimp. Je ziet frases en drops aankomen, en koppelt verder via Ableton Link, MIDI en OSC. Voor Windows en Mac.',
                                   'The DJ’s tempo, straight into your lighting console. METRON reads the Pioneer CDJs over Pro DJ Link or listens to the audio, and sends the BPM directly to your grandMA3 or Chimp. You see phrases and drops coming, and connect further with Ableton Link, MIDI and OSC. For Windows and Mac.')}</p>
