@@ -974,7 +974,7 @@ def home():
 </section>
 
 <section class="photo-break" data-cue="Q4" data-cue-name="Manifest">
-  <img src="assets/img/saloon.jpg" alt="Festivalpodium met licht, rook en publiek" width="2400" height="1600" loading="lazy">
+  <img src="assets/img/saloon.jpg" srcset="assets/img/saloon-1200.jpg 1200w, assets/img/saloon.jpg 2400w" sizes="100vw" alt="Festivalpodium met licht, rook en publiek" width="2400" height="1600" loading="lazy">
   <canvas class="embers" aria-hidden="true"></canvas>
   <div class="wrap"><span class="tag reveal"><b>Q4</b> · Manifest</span><h2 class="reveal">Het bestaat<br>maar <em>even.</em></h2>
     <p class="fire-quote reveal">“Zij was altijd, is en zal zijn: een eeuwig levend vuur.”<cite>Heraclitus</cite></p></div>
@@ -3008,6 +3008,8 @@ def localize(html, lang):
     html = re.sub(r'"item": "' + re.escape(BASE) + r'([^"#]*)"',
                   lambda m: f'"item": "{BASE}{lang_path(lang, m.group(1) or "index.html").replace("index.html", "")}"'
                   if (m.group(1) or 'index.html') in PAGES else m.group(0), html)
+    html = re.sub(r'\bsrcset="([^"]*)"', lambda m: 'srcset="' + ', '.join(
+        c if re.match(r'(https?:|/|\.\./|data:)', c) else '../' + c for c in m.group(1).split(', ')) + '"', html)
     return re.sub(r'\b(href|src|data-cover|data-href|poster)="([^"]*)"', fix, html)
 
 
