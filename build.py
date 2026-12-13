@@ -1221,7 +1221,7 @@ def over():
         <div class="no">Bijlage<b>B</b></div>
         <div class="body">
           <div class="monitor">
-            <video class="reel" src="assets/video/showreel.mp4" autoplay muted loop playsinline preload="auto" poster="assets/img/reel-poster.jpg" aria-label="Showreel met beelden van MATRIX-producties"></video>
+            <video class="reel" autoplay muted loop playsinline preload="auto" poster="assets/img/reel-poster.jpg" aria-label="Showreel met beelden van MATRIX-producties"><source src="assets/video/showreel-720.mp4" media="(max-width: 900px)" type="video/mp4"><source src="assets/video/showreel.mp4" type="video/mp4"></video>
             <div class="osd" aria-hidden="true"><span class="safe"></span><span class="rec">REC</span><span class="pgm">PGM</span><span class="tc">00:00:00:00</span><span class="src">CAM 1 · Showreel</span></div>
           </div>
           <div class="monitor-cap"><span>Programma-uitgang</span><span>Zonder geluid · 18 s loop</span></div>
@@ -2020,7 +2020,7 @@ def aftermovies():
 {header(FILMS_PAGE)}
 <main>
 <section class="film-hero" data-cue="Q1" data-cue-name="Aftermovies">
-  <video class="fh-bg" src="assets/video/showreel.mp4" autoplay muted loop playsinline preload="metadata" poster="assets/img/reel-poster.jpg" aria-hidden="true"></video>
+  <video class="fh-bg" autoplay muted loop playsinline preload="metadata" poster="assets/img/reel-poster.jpg" aria-hidden="true"><source src="assets/video/showreel-720.mp4" media="(max-width: 900px)" type="video/mp4"><source src="assets/video/showreel.mp4" type="video/mp4"></video>
   <div class="wrap">
     {cue_head('Q1', 'Aftermovies', T(f'{n} films', f'{n} films'))}
     <h1 class="title reveal">{T('Het bestaat maar even.<br><em>Dit bleef over.</em>', 'It only lasts a moment.<br><em>This is what remained.</em>')}</h1>
