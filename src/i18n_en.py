@@ -16,4 +16,7 @@ RE_EN = [
     (r'^1 foto$', '1 photo'),
     (r'Een project van MATRIX E\.I\.L\. voor ', 'A project by MATRIX E.I.L. for '),
     (r'Een project van MATRIX E\.I\.L\.', 'A project by MATRIX E.I.L.'),
+    (r'^Test (.+)<br><em>als eerste\.</em>$', r'Test \1<br><em>first.</em>'),
+    (r'^Waar staat<br><em>(.+)\?</em>$', r'Where is<br><em>\1?</em>'),
+    (r'^Zo voelt<br><em>(.+)\.</em>$', r'This is<br><em>\1.</em>'),
 ]

@@ -22,4 +22,5 @@ RE_DE = [
     (r'\| Project \|', '| Projekt |'),
     (r'^Test (.+)<br><em>als eerste\.</em>$', r'Teste \1<br><em>als Erste:r.</em>'),
     (r'^Waar staat<br><em>(.+)\?</em>$', r'Wo steht<br><em>\1?</em>'),
+    (r'^Zo voelt<br><em>(.+)\.</em>$', r'So fühlt sich<br><em>\1 an.</em>'),
 ]
