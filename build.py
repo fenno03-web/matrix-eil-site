@@ -1585,6 +1585,25 @@ def beta_form(slug, name, question, example):
       </form>'''
 
 
+def tool_more(i, q):
+    """Onderaan elke productpagina: vorige, volgende en alle ARGUS-tools."""
+    slug = ARGUS_TOOLS[i][0]
+    others = ''.join(f'<a class="tp-o acc-{t[8]}{" on" if t[0] == slug else ""}" href="{tool_href(t[0])}"><img src="assets/img/argus/{t[2]}" alt="" loading="lazy"><span>{t[1]}</span><i class="dot st-{t[4]}"></i></a>'
+                     for t in ARGUS_TOOLS)
+    prev_t, next_t = ARGUS_TOOLS[i - 1], ARGUS_TOOLS[(i + 1) % len(ARGUS_TOOLS)]
+    return f'''<section class="section tp-more" data-cue="{q}" data-cue-name="Alle tools">
+  <div class="wrap">
+    {cue_head(q, 'Honderd ogen', 'ARGUS Systems')}
+    <div class="tp-pn reveal">
+      <a href="{tool_href(prev_t[0])}"><small>← Vorige</small><b>{prev_t[1]}</b></a>
+      <a href="argus.html" class="tp-home"><img src="assets/img/argus/argus-embleem.png" alt="" width="60" height="60"><small>Alle tools</small></a>
+      <a href="{tool_href(next_t[0])}"><small>Volgende →</small><b>{next_t[1]}</b></a>
+    </div>
+    <nav class="tp-others reveal" aria-label="Alle ARGUS-tools">{others}</nav>
+  </div>
+</section>'''
+
+
 def tool_page(i):
     slug, name, logo, status, cls, line, desc, pts, acc, demo = ARGUS_TOOLS[i]
     fname, question, example, who = TOOL_PAGE[slug]
@@ -1609,9 +1628,6 @@ def tool_page(i):
 </section>'''
     else:
         impressie = tool_section(slug, 'Q3')
-    others = ''.join(f'<a class="tp-o acc-{t[8]}{" on" if t[0] == slug else ""}" href="{tool_href(t[0])}"><img src="assets/img/argus/{t[2]}" alt="" loading="lazy"><span>{t[1]}</span><i class="dot st-{t[4]}"></i></a>'
-                     for t in ARGUS_TOOLS)
-    prev_t, next_t = ARGUS_TOOLS[i - 1], ARGUS_TOOLS[(i + 1) % len(ARGUS_TOOLS)]
     who_html = ''.join(f'<li>{w}</li>' for w in who)
     ld = [ORG, crumbs(('ARGUS Systems', 'argus.html'), (name, fname)),
           {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': f'ARGUS {name}', 'description': f'{line} {desc}',
@@ -1675,20 +1691,201 @@ def tool_page(i):
 </section>
 {metron_field_section() if slug == 'metron' else ''}
 
-<section class="section tp-more" data-cue="{'Q6' if slug == 'metron' else 'Q5'}" data-cue-name="Alle tools">
-  <div class="wrap">
-    {cue_head('Q6' if slug == 'metron' else 'Q5', 'Honderd ogen', 'ARGUS Systems')}
-    <div class="tp-pn reveal">
-      <a href="{tool_href(prev_t[0])}"><small>← Vorige</small><b>{prev_t[1]}</b></a>
-      <a href="argus.html" class="tp-home"><img src="assets/img/argus/argus-embleem.png" alt="" width="60" height="60"><small>Alle tools</small></a>
-      <a href="{tool_href(next_t[0])}"><small>Volgende →</small><b>{next_t[1]}</b></a>
-    </div>
-    <nav class="tp-others reveal" aria-label="Alle ARGUS-tools">{others}</nav>
-  </div>
-</section>
+{tool_more(i, 'Q6' if slug == 'metron' else 'Q5')}
 <div id="contact"></div>
 </main>
 {footer(chr(10) + '<script src="assets/js/argus.js?v=' + ver('assets/js/argus.js') + '"></script>' + chr(10) + '<script src="assets/js/argus-os.js?v=' + ver('assets/js/argus-os.js') + '"></script>' + chr(10) + '<script src="assets/js/beta.js?v=' + ver('assets/js/beta.js') + '"></script>')}'''
+
+
+# ---------------------------------------------------------------- ARGUS AXIS: eigen productpagina
+from src import axis_content as AX
+AXIS_PAGE = 'argus-axis.html'
+AXIS_APP = 'https://axis.argussystems.nl/'
+
+
+def axis_page():
+    """De AXIS-pagina is een volwaardige productpagina in plaats van de standaard tool-pagina.
+    Teksten staan in src/axis_content.py als (nl, en, de)."""
+    t = lambda x: T(*x)
+    idx = next(k for k, tool in enumerate(ARGUS_TOOLS) if tool[0] == 'axis')
+    img = lambda n: f'assets/img/axis/{n}.webp'
+
+    def shot(name, label, alt, eager=False):
+        lazy = '' if eager else ' loading="lazy"'
+        return (f'<figure class="ax-shot reveal"><figcaption><b>AXIS</b><span>{label}</span></figcaption>'
+                f'<a href="{img(name)}" target="_blank" rel="noopener" aria-label="{t(AX.ENLARGE)}: {alt}">'
+                f'<img src="{img(name)}" alt="{alt}"{lazy}></a></figure>')
+
+    facts = ''.join(f'<li><b>{t(a)}</b><span>{t(b)}</span></li>' for a, b in AX.FACTS)
+    big = ''
+    for n, (name, label, head_, line, pts) in enumerate(AX.BIG):
+        lis = ''.join(f'<li>{t(p)}</li>' for p in pts)
+        big += f'''
+    <article class="ax-row{' flip' if n % 2 else ''}">
+      <div class="ax-row-copy reveal">
+        <span class="ax-no">{n + 1:02d}</span>
+        <h3>{t(head_)}</h3>
+        <p>{t(line)}</p>
+        <ul class="ax-pts">{lis}</ul>
+      </div>
+      {shot(name, label, t(head_))}
+    </article>'''
+    small = ''.join(f'<article class="reveal"><span class="ax-no">{n + len(AX.BIG) + 1:02d}</span><h3>{t(h)}</h3><p>{t(p)}</p></article>'
+                    for n, (h, p) in enumerate(AX.SMALL))
+    cmp_rows = ''.join(f'<tr><th scope="row">{t(a)}</th><td>{t(b)}</td><td>{t(c)}</td></tr>' for a, b, c in AX.CMP)
+    tour_tabs = ''
+    for n, (name, ttl, line) in enumerate(AX.TOUR):
+        sel = 'aria-selected="true"' if n == 0 else 'aria-selected="false" tabindex="-1"'
+        tour_tabs += (f'<button type="button" role="tab" id="ax-tab-{name}" {sel} aria-controls="ax-tour-view" '
+                      f'data-href="{img(name)}" data-line="{t(line)}"><i>{n + 1:02d}</i><span>{t(ttl)}</span></button>')
+    first = AX.TOUR[0]
+    more = ''.join(f'<li>{t(m)}</li>' for m in AX.MORE)
+    phases = ''.join(f'<li>{t(ph)}</li>' for ph in AX.PHASES)
+    does = ''.join(f'<li>{t(d)}</li>' for d in AX.AXIS_DOES)
+    tools = {tool[0]: tool for tool in ARGUS_TOOLS}
+    eco = ''.join(
+        f'<a class="ax-eco-tool" style="--c:{col};--r:{n + 4}" href="{tool_href(slug)}"><b>{tools[slug][1]}</b><span>{t(role)}</span></a>'
+        for n, (slug, col, _span, role) in enumerate(AX.ECO))
+    steps = ''.join(f'<li><b>{n + 1:02d}</b><span>{t(st)}</span></li>' for n, st in enumerate(AX.STEPS))
+    f_ = AX.F
+    opt = f'<em>{t(f_["opt"])}</em>'
+    now_opts = ''.join(f'<option value="{o[0]}">{t(o)}</option>' for o in f_['now_opts'])
+    size_opts = ''.join(f'<option>{o}</option>' for o in f_['size_opts'])
+    done = t(f_['done']).replace('<', '&lt;').replace('>', '&gt;')
+    title, meta = t(AX.TITLE), t(AX.META)
+    ld = [ORG, crumbs(('ARGUS Systems', 'argus.html'), ('AXIS', AXIS_PAGE)),
+          {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'ARGUS AXIS', 'description': meta,
+           'applicationCategory': 'BusinessApplication', 'operatingSystem': 'Web', 'inLanguage': ['nl', 'en', 'de', 'fr'],
+           'publisher': {'@id': BASE + '#matrix'}, 'url': BASE + AXIS_PAGE, 'image': BASE + 'assets/img/axis/og.jpg'}]
+    return f'''{head(title, meta, 'assets/img/axis/og.jpg', 'assets/img/argus/favicon.png', ld)}
+<body class="argus-page tool-page tp-gold axis-page">
+{header(AXIS_PAGE)}
+<main>
+<section class="ax-hero" data-cue="Q1" data-cue-name="AXIS">
+  <div class="wrap">
+    <nav class="tp-crumbs reveal" aria-label="Kruimelpad"><a href="argus.html">ARGUS Systems</a><span>/</span><b>AXIS</b></nav>
+    <div class="ax-hero-grid">
+      <div>
+        <img class="ax-logo reveal" src="assets/img/argus/axis.png" alt="ARGUS AXIS" width="900" height="302">
+        <h1 class="reveal">{t(AX.H1)}</h1>
+      </div>
+      <div class="ax-hero-side">
+        <p class="lead reveal">{t(AX.LEAD)}</p>
+        <div class="tp-ctas reveal"><a class="btn fill" href="#demo">{t(AX.CTA_DEMO)}</a><a class="link-arrow" href="#verder">{t(AX.CTA_MORE)}</a></div>
+      </div>
+    </div>
+    {shot('dashboard', 'dashboard', 'AXIS dashboard', eager=True)}
+    <ul class="ax-facts reveal">{facts}</ul>
+  </div>
+</section>
+
+<section class="section ax-unique" id="verder" data-cue="Q2" data-cue-name="{t(AX.Q2_NAME)}">
+  <div class="wrap">
+    {cue_head('Q2', t(AX.Q2_NAME))}
+    <div class="intro-line">
+      <h2 class="title reveal">{t(AX.Q2_TITLE)}</h2>
+      <p class="lead reveal">{t(AX.Q2_LEAD)}</p>
+    </div>{big}
+    <div class="ax-three">{small}</div>
+  </div>
+</section>
+
+<section class="section ax-cmp" data-cue="Q3" data-cue-name="{t(AX.Q3_NAME)}">
+  <div class="wrap">
+    {cue_head('Q3', t(AX.Q3_NAME))}
+    <h2 class="title reveal">{t(AX.Q3_TITLE)}</h2>
+    <div class="ax-table-wrap reveal">
+      <table class="ax-table">
+        <thead><tr><th scope="col">{t(AX.CMP_HEAD[0])}</th><th scope="col">{t(AX.CMP_HEAD[1])}</th><th scope="col">{t(AX.CMP_HEAD[2])}</th></tr></thead>
+        <tbody>{cmp_rows}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section ax-tour" data-cue="Q4" data-cue-name="{t(AX.Q4_NAME)}">
+  <div class="wrap">
+    {cue_head('Q4', t(AX.Q4_NAME), f'{len(AX.TOUR)} ' + T('schermen', 'screens', 'Bildschirme'))}
+    <div class="intro-line">
+      <h2 class="title reveal">{t(AX.Q4_TITLE)}</h2>
+      <p class="lead reveal">{t(AX.Q4_LEAD)}</p>
+    </div>
+    <div class="ax-tour-grid reveal">
+      <div class="ax-tabs" role="tablist" aria-orientation="vertical" aria-label="{t(AX.Q4_NAME)}">{tour_tabs}</div>
+      <div class="ax-tour-view" id="ax-tour-view" role="tabpanel" aria-labelledby="ax-tab-{first[0]}">
+        <figure class="ax-shot"><figcaption><b>AXIS</b><span class="ax-tour-name">{t(first[1])}</span></figcaption>
+          <a href="{img(first[0])}" target="_blank" rel="noopener" aria-label="{t(AX.ENLARGE)}"><img src="{img(first[0])}" alt="{t(first[1])}" width="1600" height="1000" loading="lazy"></a></figure>
+        <p class="ax-tour-line">{t(first[2])}</p>
+      </div>
+    </div>
+    <p class="ax-demo-note reveal">{t(AX.SHOT_NOTE)}</p>
+    <div class="ax-more reveal">
+      <h3>{t(AX.MORE_HEAD)}</h3>
+      <ul>{more}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="section ax-eco-sec" data-cue="Q5" data-cue-name="{t(AX.Q5_NAME)}">
+  <div class="wrap">
+    {cue_head('Q5', t(AX.Q5_NAME), 'ARGUS Systems')}
+    <div class="intro-line">
+      <h2 class="title reveal">{t(AX.Q5_TITLE)}</h2>
+      <p class="lead reveal">{t(AX.Q5_LEAD)}</p>
+    </div>
+    <div class="ax-eco reveal">
+      <ol class="ax-phases">{phases}</ol>
+      <div class="ax-eco-axis"><img src="assets/img/argus/axis.png" alt="AXIS" width="900" height="302" loading="lazy"><span>{t(AX.AXIS_SPAN)}</span></div>
+      <ul class="ax-does">{does}</ul>
+      {eco}
+      <div class="ax-eco-heimdall" style="--n:{len(AX.ECO)}"><b>{AX.ECO_HEIMDALL[0]}</b><span>{t(AX.ECO_HEIMDALL[1])}</span></div>
+    </div>
+    <p class="ax-eco-note reveal">{t(AX.ECO_NOTE)} <a href="argus.html">{t(AX.ECO_ALL)}</a></p>
+  </div>
+</section>
+
+<section class="section tp-beta ax-demo" id="demo" data-cue="Q6" data-cue-name="{t(AX.Q6_NAME)}">
+  <div class="wrap">
+    {cue_head('Q6', t(AX.Q6_NAME), t(AX.Q6_TC))}
+    <div class="tp-beta-grid">
+      <div class="reveal">
+        <h2 class="title">{t(AX.Q6_TITLE)}</h2>
+        <p class="lead">{t(AX.Q6_LEAD)}</p>
+        <ol class="tp-steps">{steps}</ol>
+        <p class="tp-alt">{t(AX.ALT[0])} <a href="{WHATSAPP}?text={quote(t(AX.WA_TEXT))}" target="_blank" rel="noopener">WhatsApp</a> {t(AX.ALT[1])} <a href="mailto:{MAIL}?subject={quote('Demo ARGUS AXIS')}">{t(AX.ALT[2])}</a>.</p>
+        <p class="tp-alt">{t(AX.LOGIN[0])} <a href="{AXIS_APP}" rel="noopener">{t(AX.LOGIN[1])}</a>.</p>
+      </div>
+      <form class="beta-form ax-form reveal" data-tool="AXIS" action="https://formsubmit.co/{MAIL}" method="POST" data-sending="{t(f_['sending'])}" data-done="{done}" data-fail="{t(f_['fail'])}" data-fail-link="{t(f_['fail_link'])}" data-fail-tail="{t(f_['fail_tail'])}" data-subject="{t(f_['subject'])}">
+        <input type="hidden" name="_subject" value="{t(f_['subject'])}">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="Tool" value="AXIS demo">
+        <input type="text" name="_honey" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="bf-row">
+          <label><span>{t(f_['name'])}</span><input name="Naam" required autocomplete="name"></label>
+          <label><span>{t(f_['company'])}</span><input name="Bedrijf" required autocomplete="organization"></label>
+        </div>
+        <div class="bf-row">
+          <label><span>{t(f_['mail'])}</span><input type="email" name="email" required autocomplete="email"></label>
+          <label><span>{t(f_['phone'])} {opt}</span><input type="tel" name="Telefoon" autocomplete="tel"></label>
+        </div>
+        <div class="bf-row">
+          <label><span>{t(f_['now'])}</span><select name="Werkt nu met" required><option value="" disabled selected>{t(f_['pick'])}</option>{now_opts}</select></label>
+          <label><span>{t(f_['size'])}</span><select name="Grootte" required><option value="" disabled selected>{t(f_['pick'])}</option>{size_opts}</select></label>
+        </div>
+        <label><span>{t(f_['want'])} {opt}</span><input name="Wil zien" placeholder="{t(f_['want_ph'])}"></label>
+        <label class="bf-ok"><input type="checkbox" name="Akkoord" value="ja" required><span>{t(f_['ok'])} (<a href="privacy.html">{t(f_['privacy'])}</a>).</span></label>
+        <button class="btn fill" type="submit">{t(f_['send'])}</button>
+        <p class="bf-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+{tool_more(idx, 'Q7')}
+<div id="contact"></div>
+</main>
+{footer(chr(10) + '<script src="assets/js/argus.js?v=' + ver('assets/js/argus.js') + '"></script>' + chr(10) + '<script src="assets/js/axis.js?v=' + ver('assets/js/axis.js') + '" defer></script>')}'''
 
 
 # ---------------------------------------------------------------- ARGUS roadmap en changelog
@@ -2936,6 +3133,7 @@ for _g in DOELGROEPEN:
     PAGES[_g['slug'] + '.html'] = (lambda g: lambda: doelgroep_page(g))(_g)
 for _k, _t in enumerate(ARGUS_TOOLS):
     PAGES[TOOL_PAGE[_t[0]][0]] = (lambda k: lambda: tool_page(k))(_k)
+PAGES[AXIS_PAGE] = axis_page
 for _d in DIENSTEN:
     PAGES[_d['slug'] + '.html'] = (lambda d: lambda: dienst_page(d))(_d)
 for _i, _p in enumerate(PROJECTS):
