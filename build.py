@@ -3443,5 +3443,5 @@ if __name__ == '__main__':
     urls = ''.join(f'  <url><loc>{BASE}{n.replace("index.html", "")}</loc><lastmod>{today}</lastmod></url>\n'
                    for n in locs)
     (ROOT / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
-    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n')
+    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /beheer/\n\nSitemap: {BASE}sitemap.xml\n')
     print('gebouwd:', len(PAGES), "pagina's +", len(locs) - len(PAGES) + 1, "vertaald + sitemap.xml + robots.txt")
