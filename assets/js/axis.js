@@ -37,7 +37,10 @@
     });
   }
 
-  // Demo-aanvraag: via FormSubmit naar info@; lukt dat niet, dan een ingevulde mail als terugval.
+  // Demo-aanvraag: naar AXIS zelf (functie demo-request), zoals de Metron-bèta. De aanvraag staat dan in de License
+  // Manager; goedkeuren mailt de aanvrager een code. Lukt dat niet, dan via FormSubmit naar info@, en anders een
+  // ingevulde mail als terugval.
+  const DEMO_URL = 'https://zklomcsovodveasqsysj.supabase.co/functions/v1/demo-request';
   const form = document.querySelector('.ax-form');
   if (form) {
     const msg = form.querySelector('.bf-msg');
@@ -48,6 +51,28 @@
       const to = form.action.split('/').pop();
       return `mailto:${to}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
     };
+    const toAxis = async data => {
+      const v = k => String(data.get(k) || '').trim();
+      const res = await fetch(DEMO_URL, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lang: document.documentElement.lang || 'nl', source: location.href.slice(0, 200),
+          payload: { name: v('Naam'), company: v('Bedrijf'), email: v('email'), phone: v('Telefoon'), current_tool: v('Werkt nu met'),
+            team_size: v('Grootte'), wants: v('Wil zien'), consent: data.get('Akkoord') ? 'ja' : '', website: v('_honey') },
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      // a wrong field is the visitor's to fix: no second route for that
+      if (res.status === 422) { const e = new Error('invalid'); e.field = json.field; throw e; }
+      if (!res.ok || json.status !== 'ok') throw new Error(json.status || res.status);
+    };
+    const toFormSubmit = async data => {
+      const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        method: 'POST', headers: { Accept: 'application/json' }, body: data,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || String(json.success) === 'false') throw new Error(json.message || res.status);
+    };
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const data = new FormData(form);
@@ -57,11 +82,12 @@
       msg.className = 'bf-msg';
       msg.textContent = d.sending;
       try {
-        const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
-          method: 'POST', headers: { Accept: 'application/json' }, body: data,
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || String(json.success) === 'false') throw new Error(json.message || res.status);
+        try {
+          await toAxis(data);
+        } catch (err) {
+          if (err.message === 'invalid') throw err;
+          await toFormSubmit(data);
+        }
         form.classList.add('sent');
         msg.classList.add('ok');
         msg.innerHTML = d.done;

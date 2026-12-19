@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Web copy of the ARGUS License Manager (source: fenno03-web/argus-metron license-manager/ui). Owner-only tool: not for search engines. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#07090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARGUS Licenties">
+<link rel="apple-touch-icon" href="icon-256.png">
+<link rel="icon" href="icon-256.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ARGUS License Manager 1.3.1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Layout: one working column; licence list left, the selected licence right (stacks on phones). ARGUS look: one dark world, gold = identity, cyan = active. */
+  :root {
+    --bg: #07090c; --panel: #0e1218; --panel-2: #141a22; --line: #222a35; --line-2: #2e3846;
+    --text: #e8e4da; --dim: #9aa1ab; --faint: #5f6772;
+    --gold: #d6a945; --cyan: #38c8e4; --green: #34d17a; --orange: #f2a33a; --red: #ff5a4f;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 15px/1.45 var(--body); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding-block: 18px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 16px; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .mark { width: 42px; height: 42px; border: 2px solid var(--gold); border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 14px rgba(214,169,69,.25); }
+  .mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  .brand { display: flex; flex-direction: column; line-height: 1; }
+  .brand b { font: 800 26px/1 var(--display); letter-spacing: .14em; color: var(--gold); }
+  .brand span { font: 700 11px/1 var(--display); letter-spacing: .5em; color: var(--cyan); margin-top: 5px; }
+  .sp { flex: 1; }
+  .conn { font: 600 12px/1 var(--mono); color: var(--dim); }
+  .conn.ok { color: var(--green); } .conn.bad { color: var(--red); }
+  button { font: 700 14px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--text); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 3px; height: 36px; padding: 0 14px; cursor: pointer; }
+  button:hover { border-color: var(--dim); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+  .gold { background: var(--gold); border-color: var(--gold); color: #0b0b0b; }
+  .danger { border-color: var(--red); color: var(--red); background: transparent; }
+  .danger.solid { background: var(--red); color: #fff; }
+  .ghost { background: transparent; border-color: transparent; color: var(--dim); }
+  input, select { font: 500 14px/1 var(--body); color: var(--text); background: var(--bg); border: 1px solid var(--line-2); border-radius: 3px; height: 36px; padding: 0 10px; min-width: 0; }
+  label { display: flex; flex-direction: column; gap: 5px; font: 700 11px/1 var(--display); letter-spacing: .14em; color: var(--faint); text-transform: uppercase; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 14px 16px; min-width: 0; }
+  h2 { margin: 0; font: 700 15px/1 var(--display); letter-spacing: .18em; color: var(--gold); text-transform: uppercase; }
+  .summary { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sum { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); min-width: 120px; }
+  .sum b { font: 700 24px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .sum span { font: 700 11px/1 var(--display); letter-spacing: .14em; color: var(--faint); text-transform: uppercase; }
+  .new { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr 1fr auto auto; gap: 10px; align-items: end; margin-top: 12px; }
+  .new .chk { flex-direction: row; align-items: center; gap: 8px; height: 36px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .tablewrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font: 700 11px/1 var(--display); letter-spacing: .14em; color: var(--faint); text-transform: uppercase; padding: 8px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr.row { cursor: pointer; }
+  tr.row:hover td { background: var(--panel-2); }
+  tr.row.sel td { background: rgba(56,200,228,.08); }
+  tr.row.sel td:first-child { box-shadow: inset 3px 0 0 var(--cyan); }
+  .nm { font-weight: 600; }
+  .em { color: var(--dim); font-size: 12px; }
+  .mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font: 700 11px/1 var(--display); letter-spacing: .12em; padding: 4px 7px; border-radius: 2px; border: 1px solid currentColor; white-space: nowrap; text-transform: uppercase; }
+  .s-active { color: var(--green); } .s-soon { color: var(--orange); } .s-expired { color: var(--faint); } .s-revoked { color: var(--red); }
+  .ed { font: 700 11px/1 var(--display); letter-spacing: .12em; padding: 4px 7px; border-radius: 2px; background: var(--panel-2); color: var(--dim); }
+  .ed.pro { background: var(--gold); color: #0b0b0b; }
+  .beta { color: var(--cyan); font: 700 11px/1 var(--display); letter-spacing: .12em; margin-left: 4px; }
+  .detail { display: flex; flex-direction: column; gap: 14px; position: sticky; top: env(safe-area-inset-top, 0px); }
+  .keybox { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .key { font: 600 16px/1 var(--mono); letter-spacing: .04em; color: var(--cyan); padding: 10px 12px; background: var(--bg); border: 1px dashed var(--line-2); border-radius: 3px; user-select: all; word-break: break-all; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+  dt { font: 700 11px/1.6 var(--display); letter-spacing: .14em; color: var(--faint); text-transform: uppercase; }
+  dd { margin: 0; min-width: 0; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+  .mods { align-items: center; gap: 18px; }
+  .mods .lbl { font: 700 11px/1 var(--display); letter-spacing: .14em; color: var(--faint); text-transform: uppercase; min-width: 64px; }
+  .mods .chk { display: flex; flex-direction: row; align-items: center; gap: 6px; height: 28px; }
+  .new .mods { grid-column: 1 / -1; }
+  .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--red); border-radius: 3px; font-size: 13px; }
+  .pc { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .nokey { font: 700 9px/1 var(--display); letter-spacing: .12em; color: var(--faint); border: 1px solid var(--line); border-radius: 2px; padding: 2px 4px; margin-left: 4px; text-transform: uppercase; }
+  #reqpanel, #apppanel { border-color: var(--gold); }
+  .app { border-bottom: 1px solid var(--line); padding: 10px 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; }
+  .app .who b { font-size: 15px; }
+  .app .meta { color: var(--dim); font-size: 12px; margin-top: 2px; }
+  .app .why { grid-column: 1 / -1; font-size: 13px; color: var(--text); background: rgba(255,255,255,.03); border-left: 2px solid var(--gold); padding: 6px 10px; white-space: pre-wrap; }
+  .app .ctl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .app .ctl select { height: 30px; }
+  .app .ctl label { font-size: 12px; color: var(--dim); display: flex; gap: 4px; align-items: center; }
+  .pc:last-child { border-bottom: 0; }
+  .pc .em { display: block; }
+  .ev { font: 400 12px/1.5 var(--mono); color: var(--dim); display: flex; gap: 10px; }
+  .ev .bad { color: var(--red); }
+  .empty { color: var(--faint); font-size: 14px; padding: 18px 4px; }
+  .toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--panel-2); border: 1px solid var(--line-2); border-left: 3px solid var(--green); padding: 10px 14px; border-radius: 3px; font-size: 14px; max-width: min(420px, calc(100vw - 32px)); }
+  .toast.err { border-left-color: var(--red); }
+  .note { color: var(--dim); font-size: 13px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .detail { position: static; } .new { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .new { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .login { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+  .lbox { width: min(420px, 100%); display: flex; flex-direction: column; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 26px; }
+  .lbox img { width: 92px; height: 92px; align-self: center; }
+  .lbox .brand { align-items: center; }
+  .lbox input { height: 40px; }
+  .lerr { color: var(--red); font-size: 13px; min-height: 18px; }
+  .who { font: 600 12px/1 var(--mono); color: var(--dim); }
+  header img { width: 42px; height: 42px; }
+  /* product switch (Metron | AXIS): one app for every ARGUS product */
+  .prod { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 3px; }
+  .prod button { height: 30px; border: 0; background: transparent; color: var(--dim); }
+  .prod button[aria-selected="true"] { background: var(--panel-2); color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
+  .mods { display: flex; gap: 4px; flex-wrap: wrap; }
+  .mod { font: 700 11px/1 var(--display); letter-spacing: .1em; padding: 4px 6px; border-radius: 2px; border: 1px solid var(--line-2); color: var(--faint); text-transform: uppercase; white-space: nowrap; }
+  .mod.on { color: var(--green); border-color: rgba(52,209,122,.5); }
+  .mod.soon { color: var(--orange); border-color: rgba(242,163,58,.5); }
+  .modrow { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .modrow:last-child { border-bottom: 0; }
+  .modrow .ctl { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .modrow .ctl select, .modrow .ctl input, .modrow .ctl button { height: 30px; }
+  .ax-new { display: grid; grid-template-columns: 1fr 1fr 1fr 2fr auto; gap: 10px; align-items: end; margin-top: 12px; }
+  .ax-new .modsfield { grid-column: 1 / -1; }
+  .ax-new .checks { display: flex; gap: 10px; flex-wrap: wrap; height: 36px; align-items: center; }
+  .ax-new .checks label { flex-direction: row; align-items: center; gap: 5px; font-size: 12px; color: var(--text); }
+  @media (max-width: 980px) { .ax-new { grid-template-columns: 1fr 1fr; } }
+  .keep { flex-direction: row; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .08em; color: var(--dim); }
+  /* Phone (also the web version on matrixeil.nl/beheer): lists become cards, thumb-size controls, no iOS zoom on inputs */
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .wrap { padding-block: calc(10px + env(safe-area-inset-top, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
+    header { gap: 10px; }
+    header img { width: 34px; height: 34px; }
+    .brand b { font-size: 21px; }
+    header .sp, .who, .conn { display: none; }
+    .prod { order: 5; width: 100%; }
+    .prod button { flex: 1; height: 40px; }
+    #logout, #reload { height: 40px; padding: 0 10px; }
+    #reload { margin-left: auto; }
+    button { min-height: 44px; }
+    .app .ctl select, .modrow .ctl select, .modrow .ctl input, .modrow .ctl button { height: 44px; }
+    input, select { height: 44px; font-size: 16px; }
+    .new .chk, .ax-new .checks { height: auto; min-height: 44px; }
+    input[type=checkbox] { width: 22px; height: 22px; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sum { min-width: 0; padding: 8px 10px; }
+    .sum b { font-size: 20px; }
+    .sum span { font-size: 10px; letter-spacing: .08em; }
+    .panel { padding: 12px; }
+    #search, #ax-search { width: 100% !important; order: 3; }
+    #filter, #ax-filter { width: 100%; order: 4; }
+    .ax-new { grid-template-columns: 1fr; }
+    #v-metron, #ax-main { display: flex; flex-direction: column; gap: 12px; }
+    #v-metron[hidden], #ax-main[hidden] { display: none; }
+    #newpanel, #ax-newpanel { order: 2; }
+    #ax-codespanel { order: 3; }
+    .tablewrap { overflow: visible; }
+    .tablewrap table, .tablewrap tbody { display: block; }
+    .tablewrap thead { display: none; }
+    .tablewrap tr { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+    .tablewrap td { display: block; padding: 0; border: 0; }
+    .tablewrap td:first-child { flex: 1 0 100%; }
+    .tablewrap td.empty { flex: 1 0 100%; }
+    tr.row.sel td { background: transparent; }
+    tr.row.sel { background: rgba(56,200,228,.08); box-shadow: inset 3px 0 0 var(--cyan); }
+    tr.row.sel td:first-child { box-shadow: none; }
+    .key { font-size: 14px; }
+    dl { grid-template-columns: 1fr; gap: 2px; }
+    dd { margin-bottom: 8px; }
+    .app { grid-template-columns: 1fr; }
+    .app .ctl { justify-content: flex-start; }
+    .modrow { grid-template-columns: 1fr; }
+    .lbox { padding: 20px; }
+    .toast { left: 16px; right: 16px; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div class="login" id="login">
+  <form class="lbox" id="lform">
+    <img src="medallion.webp" alt="">
+    <div class="brand"><b>ARGUS</b><span>LICENSE MANAGER</span></div>
+    <p class="note" style="margin:0;text-align:center">Log in met je AXIS-account.</p>
+    <label>E-mail<input id="l-email" type="email" autocomplete="username" required></label>
+    <label>Wachtwoord<input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <label class="keep"><input id="l-keep" type="checkbox"> Ingelogd blijven op dit apparaat</label>
+    <div class="lerr" id="l-err"></div>
+    <button class="gold" type="submit" id="l-go">Inloggen</button>
+  </form>
+</div>
+<div class="wrap" id="app" hidden>
+  <header>
+    <img src="medallion.webp" alt="">
+    <div class="brand"><b id="brand-name">ARGUS METRON</b><span>LICENTIES · v1.3.1</span></div>
+    <nav class="prod" role="tablist" aria-label="Product">
+      <button type="button" role="tab" id="tab-metron" aria-selected="true">Metron</button>
+      <button type="button" role="tab" id="tab-axis" aria-selected="false">AXIS</button>
+    </nav>
+    <span class="sp"></span>
+    <span id="conn" class="conn"></span><span class="who" id="who"></span>
+    <button id="logout" type="button" class="ghost">Uitloggen</button>
+    <button id="reload" type="button">Vernieuwen</button>
+  </header>
+
+  <div id="v-metron">
+  <div class="summary" id="summary">
+    <div class="sum"><b id="n-active">–</b><span>Actief</span></div>
+    <div class="sum"><b id="n-soon">–</b><span>Binnen 7 dagen</span></div>
+    <div class="sum"><b id="n-beta">–</b><span>Beta</span></div>
+    <div class="sum"><b id="n-pc">–</b><span>Computers</span></div>
+    <div class="sum"><b id="n-req">–</b><span>Aanvragen</span></div>
+    <div class="sum"><b id="n-app">–</b><span>Aanmeldingen</span></div>
+  </div>
+
+  <section class="panel" id="apppanel" hidden>
+    <h2>Aanmeldingen beta</h2>
+    <p class="note">Via het formulier op de site. Kies per aanvrager de versie en hoe lang. <b>Goedkeuren</b> maakt een licentie en mailt de beta-key met de downloads; <b>Afwijzen</b> stuurt alleen een nette mail als je dat aanvinkt.</p>
+    <div id="apps"></div>
+  </section>
+
+  <section class="panel" id="reqpanel" hidden>
+    <h2>Aanvragen</h2>
+    <p class="note">Deze accounts hebben zich in Metron aangemeld en hebben nog geen licentie. Klik op <b>Licentie maken</b> om er een aan te koppelen; Metron pakt hem binnen 5 minuten vanzelf op.</p>
+    <div id="reqs"></div>
+  </section>
+
+  <section class="panel" id="newpanel">
+    <h2>Nieuwe licentie</h2>
+    <form class="new" id="newform">
+      <label>Naam<input id="f-name" required placeholder="Demo Productions – Jan"></label>
+      <label>Metron-account (e-mail)<input id="f-email" type="email" placeholder="jan@voorbeeld.nl"></label>
+      <label>Versie<select id="f-ed"><option value="pro">Pro</option><option value="lite">Lite</option></select></label>
+      <label>Geldig tot<input id="f-until" type="date"></label>
+      <label>Computers<input id="f-max" type="number" min="1" max="10" value="2"></label>
+      <label class="chk"><input id="f-beta" type="checkbox" checked> Beta</label>
+      <button class="gold" type="submit" id="f-go">Aanmaken</button>
+      <div class="acts mods" id="f-mods"></div>
+    </form>
+    <p class="note">Vul het e-mailadres in waarmee iemand een account heeft gemaakt in Metron (of AXIS): de licentie hangt dan aan dat account en ze hoeven alleen in te loggen. Nog geen account? Laat ze er eerst een maken in Metron, of laat het veld leeg en geef de sleutel. Geldig tot 12:00 op de einddatum (Nederlandse tijd). Beta: standaard 30 dagen.</p>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <h2>Licenties</h2><span class="sp"></span>
+        <input id="search" placeholder="Zoek naam of e-mail" style="width:220px">
+        <select id="filter"><option value="all">Alle</option><option value="active">Actief</option><option value="soon">Binnen 7 dagen</option><option value="expired">Verlopen</option><option value="revoked">Ingetrokken</option></select>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Naam</th><th>Versie</th><th>Status</th><th>Geldig tot</th><th>PC's</th><th>Laatst gezien</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="6" class="empty">Licenties laden…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="panel detail" id="detail">
+      <h2>Licentie</h2>
+      <p class="empty">Kies een licentie in de lijst, of maak een nieuwe aan.</p>
+    </aside>
+  </div>
+  </div>
+
+  <!-- ARGUS AXIS: companies, modules, licence codes (Supabase "ARGUS AXIS", platform_* functions, 20261016015100_licences.sql) -->
+  <div id="v-axis" hidden>
+    <section class="panel" id="ax-loginpanel" hidden>
+      <h2>Inloggen bij AXIS</h2>
+      <p class="note">AXIS heeft eigen accounts. Log in met je AXIS-account dat in Beheer mag (ARGUS).</p>
+      <form class="acts" id="ax-lform">
+        <label>E-mail<input id="ax-email" type="email" autocomplete="username" required style="width:240px"></label>
+        <label>Wachtwoord<input id="ax-pass" type="password" autocomplete="current-password" required style="width:200px"></label>
+        <button class="gold" type="submit" id="ax-lgo">Inloggen</button>
+        <span class="lerr" id="ax-lerr"></span>
+      </form>
+    </section>
+
+    <div id="ax-main" hidden>
+      <div class="summary">
+        <div class="sum"><b id="ax-n-open">–</b><span>Actief</span></div>
+        <div class="sum"><b id="ax-n-ending">–</b><span>Stopt binnenkort</span></div>
+        <div class="sum"><b id="ax-n-closed">–</b><span>Geen licentie</span></div>
+        <div class="sum"><b id="ax-n-wipe">–</b><span>Klaar om te wissen</span></div>
+        <div class="sum"><b id="ax-n-signups">–</b><span>Aanmeldingen</span></div>
+      </div>
+
+      <section class="panel" id="ax-signpanel" hidden style="border-color:var(--gold)">
+        <h2>Aanmeldingen AXIS</h2>
+        <p class="note">Bedrijven die zich zonder licentiecode aanmeldden. <b>Goedkeuren</b> geeft een maand Verhuur als proef en mailt de aanvrager.</p>
+        <div id="ax-signups"></div>
+      </section>
+
+      <section class="panel" id="ax-newpanel">
+        <h2>Nieuwe licentiecode</h2>
+        <form class="ax-new" id="ax-newform">
+          <label class="modsfield">Modules<span class="checks" id="ax-f-mods"></span></label>
+          <label>Hoe lang<select id="ax-f-months"><option value="1">1 maand</option><option value="3">3 maanden</option><option value="6">6 maanden</option><option value="12" selected>1 jaar</option><option value="24">2 jaar</option><option value="forever">Voor altijd</option></select></label>
+          <label>Keer te gebruiken<input id="ax-f-uses" type="number" min="1" max="10000" value="1"></label>
+          <label>Max gebruikers<input id="ax-f-users" type="number" min="1" max="10000" placeholder="onbeperkt"></label>
+          <label>Notitie (alleen ARGUS)<input id="ax-f-note" maxlength="500" placeholder="Cowanzo – jaarlicentie"></label>
+          <button class="gold" type="submit" id="ax-f-go">Code maken</button>
+        </form>
+        <div class="keybox" id="ax-newcode" hidden style="margin-top:12px"><span class="key" id="ax-newkey"></span><button type="button" id="ax-copy">Kopieer</button><span class="note">Alleen nu zichtbaar: bewaar of stuur hem meteen.</span></div>
+        <p class="note">Met een geldige code is een nieuw bedrijf meteen goedgekeurd. Een bestaand bedrijf vult hem in bij Configuratie › Abonnement, of op het scherm "Geen actieve licentie".</p>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <h2>Bedrijven</h2><span class="sp"></span>
+            <input id="ax-search" placeholder="Zoek naam of e-mail" style="width:220px">
+            <select id="ax-filter"><option value="all">Alle</option><option value="open">Actief</option><option value="ending">Stopt binnenkort</option><option value="closed">Geen licentie</option><option value="pending">Wacht op goedkeuring</option></select>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Bedrijf</th><th>Status</th><th>Modules</th><th>Betaald tot</th><th>Gebruikers</th></tr></thead>
+              <tbody id="ax-rows"><tr><td colspan="5" class="empty">Bedrijven laden…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <aside class="panel detail" id="ax-detail">
+          <h2>Bedrijf</h2>
+          <p class="empty">Kies een bedrijf in de lijst.</p>
+        </aside>
+      </div>
+
+      <section class="panel" id="ax-codespanel">
+        <h2>Licentiecodes</h2>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Code</th><th>Modules</th><th>Duur</th><th>Gebruikt</th><th>Door</th><th></th></tr></thead>
+            <tbody id="ax-codes"><tr><td colspan="6" class="empty">Laden…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const SUPABASE = "https://nxlozepwjjfxxxmcadnq.supabase.co";
+const ANON = "sb_publishable_ZWzmO6NzE8zTTEnlgp1-lQ_LhdUFKpY";
+let session = null, list = [], selected = null, confirmFor = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ts = (t) => typeof t === "string" ? t.replace(" ", "T").replace(/([+-]\d\d)$/, "$1:00") : t;
+const fmt = (t) => t ? new Date(ts(t)).toLocaleString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+const fmtDate = (t) => t ? new Date(ts(t)).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" }) : "—";
+const isoDay = (d) => d.toISOString().slice(0, 10);
+const addDays = (n, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() + n); return d; };
+
+// On a phone the detail panel sits under the list: bring it into view after a tap.
+function toDetail(id) { if (matchMedia("(max-width: 980px)").matches) requestAnimationFrame(() => $(id).scrollIntoView({ behavior: "smooth", block: "start" })); }
+
+// "Ingelogd blijven": keeps only the refresh tokens on this device (never the password); Uitloggen wipes them.
+const KEEP = "lm.keep";
+function keepSave() {
+  try {
+    if (!localStorage.getItem(KEEP + ".on")) return;
+    localStorage.setItem(KEEP, JSON.stringify({ m: session?.refresh || null, a: (typeof axSession !== "undefined" && axSession?.refresh) || null }));
+  } catch {}
+}
+function keepClear() { try { localStorage.removeItem(KEEP); localStorage.removeItem(KEEP + ".on"); } catch {} }
+
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
+  clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 4500);
+}
+
+async function auth(body, grant) {
+  const r = await fetch(`${SUPABASE}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: ANON, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Inloggen mislukt");
+  return { access: j.access_token, refresh: j.refresh_token, email: j.user?.email };
+}
+
+async function api(action, body = {}, retry = true) {
+  const r = await fetch(`${SUPABASE}/functions/v1/metron-admin`, {
+    method: "POST",
+    headers: { apikey: ANON, Authorization: `Bearer ${session.access}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...body }),
+  });
+  if (r.status === 401 && retry && session.refresh) {
+    session = { ...session, ...(await auth({ refresh_token: session.refresh }, "refresh_token")) };
+    keepSave();
+    return api(action, body, false);
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(j.error || `Fout ${r.status}`);
+  return j;
+}
+
+function status(l) {
+  const now = Date.now(), exp = new Date(ts(l.expires_at)).getTime();
+  if (l.revoked_at) return ["revoked", "Ingetrokken"];
+  if (exp <= now) return ["expired", "Verlopen"];
+  if (exp - now < 7 * 86400000) return ["soon", "Binnen 7 dgn"];
+  return ["active", "Actief"];
+}
+
+async function load(keepSel = true) {
+  try {
+    const j = await api("list");
+    list = j.licenses;
+    $("conn").textContent = list.length + " licenties"; $("conn").className = "conn ok";
+    $("n-req").textContent = j.requests ?? 0;
+    loadRequests(j.requests ?? 0);
+    $("n-app").textContent = j.applications ?? 0;
+    loadApplications(j.applications ?? 0);
+  } catch (e) {
+    $("conn").textContent = "Geen verbinding: " + (e.message || e); $("conn").className = "conn bad";
+    return;
+  }
+  if (!keepSel) selected = null;
+  renderList();
+  if (selected) renderDetail();
+}
+
+function renderList() {
+  const s = $("search").value.trim().toLowerCase(), f = $("filter").value;
+  let n = { active: 0, soon: 0, beta: 0, pc: 0 };
+  for (const l of list) {
+    const [st] = status(l);
+    if (st === "active" || st === "soon") { n.active++; if (l.beta) n.beta++; n.pc += l.machines; }
+    if (st === "soon") n.soon++;
+  }
+  $("n-active").textContent = n.active; $("n-soon").textContent = n.soon; $("n-beta").textContent = n.beta; $("n-pc").textContent = n.pc;
+  const shown = list.filter((l) => (!s || (l.name + " " + (l.email || "") + " " + (l.account_email || "")).toLowerCase().includes(s)) && (f === "all" || status(l)[0] === f));
+  $("rows").innerHTML = shown.length ? shown.map((l) => {
+    const [st, label] = status(l);
+    return `<tr class="row${l.id === selected ? " sel" : ""}" data-id="${l.id}">
+      <td><div class="nm">${esc(l.name)}</div><div class="em">${esc(l.account_email || l.email || "")}${l.account_email ? "" : ' <span class="nokey">sleutel</span>'}</div></td>
+      <td><span class="ed ${l.edition}">${l.edition.toUpperCase()}</span>${l.beta ? '<span class="beta">BETA</span>' : ""}<div class="em">${modText(l)}</div></td>
+      <td><span class="pill s-${st}">${label}</span></td>
+      <td class="mono">${fmtDate(l.expires_at)}</td>
+      <td class="mono">${l.machines}/${l.max_machines}</td>
+      <td class="mono">${fmt(l.last_seen)}</td></tr>`;
+  }).join("") : `<tr><td colspan="6" class="empty">${list.length ? "Niets gevonden met dit filter." : "Nog geen licenties. Maak er hierboven een aan."}</td></tr>`;
+}
+
+async function renderDetail() {
+  const l = list.find((x) => x.id === selected);
+  const d = $("detail");
+  if (!l) { d.innerHTML = `<h2>Licentie</h2><p class="empty">Kies een licentie in de lijst, of maak een nieuwe aan.</p>`; return; }
+  const [st, label] = status(l);
+  d.innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2>${esc(l.name)}</h2><span class="pill s-${st}">${label}</span></div>
+    <div class="keybox"><span class="key" id="d-key">${esc(l.key)}</span><button type="button" id="d-copy">Kopieer</button></div>
+    <dl>
+      <dt>Account</dt><dd>${l.account_email ? esc(l.account_email) : '<span class="em">niet gekoppeld (alleen sleutel)</span>'}</dd>
+      <dt>Mail naar</dt><dd>${esc(l.email || "—")}</dd>
+      <dt>Versie</dt><dd><span class="ed ${l.edition}">${l.edition.toUpperCase()}</span>${l.beta ? '<span class="beta">BETA</span>' : ""}</dd>
+      <dt>Modules</dt><dd>${modText(l)}</dd>
+      <dt>Geldig tot</dt><dd class="mono">${fmt(l.expires_at)}</dd>
+      <dt>Computers</dt><dd class="mono">${l.machines} van ${l.max_machines}</dd>
+      <dt>Aangemaakt</dt><dd class="mono">${fmt(l.created_at)}</dd>
+      ${l.revoked_at ? `<dt>Ingetrokken</dt><dd class="mono">${fmt(l.revoked_at)}</dd>` : ""}
+    </dl>
+    <div class="acts">
+      <label>Metron-account<input type="email" id="d-acc" value="${esc(l.account_email || "")}" placeholder="e-mail van het account" style="width:230px"></label>
+      <button type="button" id="d-link">${l.account_email ? "Wijzig account" : "Koppel account"}</button>
+      ${l.account_email ? `<button type="button" class="ghost" id="d-unlink">Ontkoppel</button>` : ""}
+    </div>
+    <div class="acts">
+      <button type="button" data-ext="30">+30 dagen</button>
+      <button type="button" data-ext="365">+1 jaar</button>
+      <label>Of tot<input type="date" id="d-until" value="${isoDay(new Date(ts(l.expires_at)))}"></label>
+      <button type="button" id="d-setdate">Zet datum</button>
+    </div>
+    <div class="acts mods" id="d-mods">${modTicks("d", l.modules)}</div>
+    <div class="acts">
+      <label>Versie<select id="d-ed"><option value="pro"${l.edition === "pro" ? " selected" : ""}>Pro</option><option value="lite"${l.edition === "lite" ? " selected" : ""}>Lite</option></select></label>
+      <label>Computers<input type="number" id="d-max" min="1" max="10" value="${l.max_machines}" style="width:90px"></label>
+      <label class="chk" style="flex-direction:row;align-items:center;gap:8px;height:36px"><input type="checkbox" id="d-beta"${l.beta ? " checked" : ""}> Beta</label>
+      <button type="button" id="d-save">Opslaan</button>
+      <span class="sp"></span>
+      ${l.revoked_at ? `<button type="button" id="d-restore">Herstellen</button>` : `<button type="button" class="danger" id="d-revoke">Intrekken</button>`}
+    </div>
+    ${confirmFor === l.id ? `<div class="confirm"><span>Intrekken? Metron stopt direct met sturen zodra deze computer online is.</span><button type="button" class="danger solid" id="d-revoke-yes">Intrekken</button><button type="button" class="ghost" id="d-revoke-no">Annuleer</button></div>` : ""}
+    <div><h2 style="font-size:13px">Computers</h2><div id="d-pcs" class="note">Laden…</div></div>
+    <div><h2 style="font-size:13px">Laatste activiteit</h2><div id="d-ev" class="note">Laden…</div></div>`;
+  $("d-copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(l.key); toast("Sleutel gekopieerd"); }
+    catch { const r = document.createRange(); r.selectNodeContents($("d-key")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("Sleutel geselecteerd: kopieer met Ctrl+C"); }
+  };
+  d.querySelectorAll("[data-ext]").forEach((b) => (b.onclick = () => {
+    update(l, { extend_days: +b.dataset.ext }, "Verlengd");
+  }));
+  $("d-link").onclick = () => { const v = $("d-acc").value.trim(); if (v) update(l, { account: v }, "Account gekoppeld"); };
+  if ($("d-unlink")) $("d-unlink").onclick = () => update(l, { account: "" }, "Account ontkoppeld");
+  $("d-setdate").onclick = () => { const v = $("d-until").value; if (v) update(l, { until: v }, "Datum gezet"); };
+  wireMods("d");
+  $("d-save").onclick = () => update(l, { edition: $("d-ed").value, modules: readMods("d"), max_machines: +$("d-max").value || 2, beta: $("d-beta").checked }, "Opgeslagen");
+  if ($("d-revoke")) $("d-revoke").onclick = () => { confirmFor = l.id; renderDetail(); };
+  if ($("d-revoke-yes")) $("d-revoke-yes").onclick = () => { confirmFor = null; update(l, { revoked: true }, "Ingetrokken"); };
+  if ($("d-revoke-no")) $("d-revoke-no").onclick = () => { confirmFor = null; renderDetail(); };
+  if ($("d-restore")) $("d-restore").onclick = () => update(l, { revoked: false }, "Hersteld");
+
+  try {
+    const det = await api("detail", { id: l.id });
+    const pcs = det.computers, ev = det.events;
+    if (selected !== l.id) return;
+    $("d-pcs").innerHTML = pcs.length ? pcs.map((p) => `<div class="pc"><div><b>${esc(p.machine_name || "Onbekende computer")}</b>
+      <span class="em">${esc(p.os || "")} · ${esc(p.app_version || "")} · laatst ${fmt(p.last_seen)}${p.released_at ? " · vrijgegeven " + fmtDate(p.released_at) : ""}</span></div>
+      ${p.released_at ? "" : `<button type="button" class="ghost" data-rel="${p.id}">Vrijgeven</button>`}</div>`).join("") : `<span class="empty">Nog niet geactiveerd.</span>`;
+    $("d-pcs").querySelectorAll("[data-rel]").forEach((b) => (b.onclick = async () => {
+      try { await api("release", { activation_id: b.dataset.rel }); toast("Computer vrijgegeven"); load(); }
+      catch (e) { toast("Vrijgeven mislukt: " + (e.message || e.code), true); }
+    }));
+    $("d-ev").innerHTML = ev.length ? ev.map((e) => `<div class="ev"><span>${fmt(e.at)}</span><span class="${e.ok ? "" : "bad"}">${esc(e.action)}${e.ok ? "" : " ✕ " + esc(e.detail || "")}</span></div>`).join("") : `<span class="empty">Nog geen activiteit.</span>`;
+  } catch (e) {
+    $("d-pcs").textContent = "Kon computers niet laden.";
+  }
+}
+
+async function loadApplications(n) {
+  $("apppanel").hidden = !n;
+  if (!n) { $("apps").innerHTML = ""; return; }
+  try {
+    const { applications } = await api("applications", { status: "new" });
+    $("apps").innerHTML = applications.map((a) => `<div class="app" data-id="${a.id}">
+      <div class="who"><b>${esc(a.name)}</b>${a.company ? ` · ${esc(a.company)}` : ""} <span class="em">${esc(a.email)}</span>
+        <div class="meta">${[a.role, a.console, a.dj_gear, a.os, a.country, a.lang === "en" ? "Engels" : "Nederlands", a.source ? "via " + a.source : ""].filter(Boolean).map(esc).join(" · ")} · ${fmt(a.created_at)}</div></div>
+      <div class="ctl">
+        <select data-k="edition"><option value="pro">PRO</option><option value="lite">LITE</option></select>
+        <select data-k="days"><option value="14">14 dagen</option><option value="30" selected>30 dagen</option><option value="60">60 dagen</option><option value="90">90 dagen</option><option value="365">1 jaar</option></select>
+        <label><input type="checkbox" data-k="beta" checked>beta</label>
+        <button type="button" class="gold" data-act="approve">Goedkeuren</button>
+        <button type="button" class="ghost" data-act="reject">Afwijzen</button>
+        <label><input type="checkbox" data-k="rejmail">mail bij afwijzen</label>
+      </div>
+      ${a.motivation ? `<div class="why">${esc(a.motivation)}</div>` : ""}
+    </div>`).join("");
+    $("apps").querySelectorAll(".app").forEach((row) => {
+      const v = (k) => row.querySelector(`[data-k="${k}"]`);
+      row.querySelector('[data-act="approve"]').onclick = async (e) => {
+        const b = e.target; b.disabled = true; b.textContent = "Bezig…";
+        try {
+          const r = await api("approve", { id: row.dataset.id, edition: v("edition").value, days: Number(v("days").value), beta: v("beta").checked, mail: true });
+          toast(`Goedgekeurd · key ${r.license.key}${r.mailed ? " gemaild" : ""}`);
+          load();
+        } catch (err) { toast("Goedkeuren mislukt: " + (err.message || err), true); b.disabled = false; b.textContent = "Goedkeuren"; }
+      };
+      row.querySelector('[data-act="reject"]').onclick = async (e) => {
+        if (!confirm("Deze aanmelding afwijzen?")) return;
+        try { await api("reject", { id: row.dataset.id, mail: v("rejmail").checked }); toast("Afgewezen"); load(); }
+        catch (err) { toast("Afwijzen mislukt: " + (err.message || err), true); }
+      };
+    });
+  } catch (e) { $("apps").textContent = "Kon aanmeldingen niet laden."; }
+}
+
+async function loadRequests(n) {
+  $("reqpanel").hidden = !n;
+  if (!n) { $("reqs").innerHTML = ""; return; }
+  try {
+    const { requests } = await api("requests");
+    $("reqs").innerHTML = requests.map((r) => `<div class="pc"><div><b>${esc(r.email)}</b>
+      <span class="em">${r.machine_name ? esc(r.machine_name) + " · " : ""}aangemeld ${fmt(r.first_at)}${r.last_at !== r.first_at ? " · laatst " + fmt(r.last_at) : ""}</span></div>
+      <span><button type="button" class="gold" data-make="${esc(r.email)}">Licentie maken</button>
+      <button type="button" class="ghost" data-dismiss="${r.user_id}">Negeren</button></span></div>`).join("");
+    $("reqs").querySelectorAll("[data-make]").forEach((b) => (b.onclick = () => {
+      $("f-email").value = b.dataset.make;
+      if (!$("f-name").value) $("f-name").value = b.dataset.make;
+      $("f-name").focus(); $("f-name").select();
+      $("newform").scrollIntoView({ behavior: "smooth", block: "center" });
+      toast("Vul de naam in en klik op Aanmaken");
+    }));
+    $("reqs").querySelectorAll("[data-dismiss]").forEach((b) => (b.onclick = async () => {
+      try { await api("dismiss", { user_id: b.dataset.dismiss }); load(); } catch (e) { toast("Mislukt: " + (e.message || e), true); }
+    }));
+  } catch (e) { $("reqs").textContent = "Kon aanvragen niet laden."; }
+}
+
+// Modules of a licence: the consoles and Metron Live. null (or "all") = everything, also what comes later.
+const MODS = [["ma3", "grandMA3"], ["chimp", "Chimp"], ["live", "Metron Live"]];
+const modAll = (m) => !Array.isArray(m) || m.includes("all");
+function modText(l) {
+  if (modAll(l.modules)) return "Alles";
+  const n = MODS.filter(([k]) => l.modules.includes(k)).map(([, name]) => name);
+  return n.length ? n.join(" + ") : "Geen tafel, geen Live";
+}
+function modTicks(p, m) {
+  const all = modAll(m);
+  return `<span class="lbl">Modules</span><label class="chk"><input type="checkbox" id="${p}-m-all"${all ? " checked" : ""}> Alles</label>` +
+    MODS.map(([k, name]) => `<label class="chk"><input type="checkbox" id="${p}-m-${k}"${all || m.includes(k) ? " checked" : ""}${all ? " disabled" : ""}> ${name}</label>`).join("");
+}
+function wireMods(p) {
+  $(p + "-m-all").onchange = () => MODS.forEach(([k]) => { const c = $(p + "-m-" + k); c.disabled = $(p + "-m-all").checked; if (c.disabled) c.checked = true; });
+}
+const readMods = (p) => ($(p + "-m-all").checked ? null : MODS.map(([k]) => k).filter((k) => $(p + "-m-" + k).checked));
+
+async function update(l, set, msg) {
+  try { await api("update", { id: l.id, ...set }); toast(msg); await load(); }
+  catch (e) { const m = e.message || String(e); toast(/NO ACCOUNT/.test(m) ? "Geen Metron-account met dit adres. Laat ze eerst een account maken in Metron." : "Mislukt: " + m, true); }
+}
+
+$("rows").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr.row"); if (!tr) return;
+  selected = tr.dataset.id; confirmFor = null; renderList(); renderDetail(); toDetail("detail");
+});
+$("search").addEventListener("input", renderList);
+$("filter").addEventListener("change", renderList);
+$("reload").addEventListener("click", () => { if (!$("v-metron").hidden) load(); });
+$("f-beta").addEventListener("change", () => { if ($("f-beta").checked) $("f-until").value = isoDay(addDays(30)); });
+$("f-until").value = isoDay(addDays(30));
+$("f-mods").innerHTML = modTicks("f", null); wireMods("f");
+
+$("newform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("f-name").value.trim(); if (!name) return;
+  $("f-go").disabled = true;
+  try {
+    const acc = $("f-email").value.trim();
+    const j = await api("create", { name, account: acc, email: acc, edition: $("f-ed").value, modules: readMods("f"), beta: $("f-beta").checked, until: $("f-until").value, max_machines: +$("f-max").value || 2 });
+    toast("Licentie aangemaakt: " + j.license.key);
+    $("f-name").value = ""; $("f-email").value = "";
+    selected = j.license.id; await load();
+  } catch (err) {
+    const m = err.message || String(err);
+    toast(/NO ACCOUNT/.test(m) ? "Geen Metron-account met dit adres. Laat ze eerst een account maken in Metron, of laat het veld leeg en geef de sleutel." : "Aanmaken mislukt: " + m, true);
+  }
+  $("f-go").disabled = false;
+});
+
+try { $("l-email").value = localStorage.getItem("lm.email") || ""; } catch {}
+$("lform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("l-err").textContent = ""; $("l-go").disabled = true;
+  try {
+    const creds = { email: $("l-email").value.trim(), password: $("l-pass").value };
+    session = await auth(creds, "password");
+    try { if ($("l-keep").checked) localStorage.setItem(KEEP + ".on", "1"); else keepClear(); } catch {}
+    axTryLogin(creds).then(keepSave); // same account in AXIS? then the AXIS tab needs no second login
+    $("l-pass").value = "";
+    try { localStorage.setItem("lm.email", session.email || ""); } catch {}
+    await api("list");
+    keepSave();
+    enterApp();
+  } catch (err) { $("l-err").textContent = err.message || String(err); session = null; }
+  $("l-go").disabled = false;
+});
+function enterApp() { $("login").hidden = true; $("app").hidden = false; $("who").textContent = session.email || ""; load(false); }
+$("logout").addEventListener("click", () => { keepClear(); axSession = null; showProduct("metron"); session = null; list = []; selected = null; $("app").hidden = true; $("login").hidden = false; $("l-pass").focus(); });
+</script>
+<script>
+// ---- ARGUS AXIS ----------------------------------------------------------------------------------------------
+// Talks straight to the AXIS project with its publishable key and the signed-in ARGUS account; every platform_*
+// function checks am_platform_admin() on the server, so nothing here grants anything by itself.
+const AXIS = "https://zklomcsovodveasqsysj.supabase.co";
+const AXIS_KEY = "sb_publishable_bB8Aae1FztIGh-U7fr893Q_toq6lEg9";
+const AX_MODS = [["verhuur", "Verhuur"], ["accreditatie", "Accreditatie"], ["live", "LIVE"], ["ai", "AI"]];
+const AX_SRC = { eigenaar: "Van ARGUS", licentiecode: "Licentiecode", abonnement: "Abonnement", proef: "Proef" };
+let axSession = null, axOrgs = [], axSel = null, axConfirm = null;
+
+function showProduct(p) {
+  $("tab-metron").setAttribute("aria-selected", p === "metron");
+  $("tab-axis").setAttribute("aria-selected", p === "axis");
+  $("v-metron").hidden = p !== "metron"; $("v-axis").hidden = p !== "axis";
+  $("brand-name").textContent = p === "axis" ? "ARGUS AXIS" : "ARGUS METRON";
+  if (p === "axis") { if (axSession) axLoad(); else { $("ax-loginpanel").hidden = false; $("ax-main").hidden = true; $("ax-email").value = $("l-email").value; } }
+}
+$("tab-metron").onclick = () => showProduct("metron");
+$("tab-axis").onclick = () => showProduct("axis");
+
+async function axAuth(body, grant) {
+  const r = await fetch(`${AXIS}/auth/v1/token?grant_type=${grant}`, { method: "POST", headers: { apikey: AXIS_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.message || "Inloggen bij AXIS mislukt");
+  return { access: j.access_token, refresh: j.refresh_token, email: j.user?.email };
+}
+async function axRpc(fn, args = {}, retry = true) {
+  const r = await fetch(`${AXIS}/rest/v1/rpc/${fn}`, {
+    method: "POST", headers: { apikey: AXIS_KEY, Authorization: `Bearer ${axSession.access}`, "Content-Type": "application/json" }, body: JSON.stringify(args),
+  });
+  if (r.status === 401 && retry && axSession.refresh) {
+    axSession = { ...axSession, ...(await axAuth({ refresh_token: axSession.refresh }, "refresh_token")) };
+    keepSave();
+    return axRpc(fn, args, false);
+  }
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || `Fout ${r.status}`);
+  return j;
+}
+async function axTryLogin(creds) {
+  try {
+    axSession = await axAuth(creds, "password");
+    if (!(await axRpc("am_platform_admin"))) { axSession = null; }
+  } catch { axSession = null; }
+}
+$("ax-lform").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("ax-lerr").textContent = ""; $("ax-lgo").disabled = true;
+  try {
+    axSession = await axAuth({ email: $("ax-email").value.trim(), password: $("ax-pass").value }, "password");
+    $("ax-pass").value = "";
+    if (!(await axRpc("am_platform_admin"))) { axSession = null; throw new Error("Dit account mag niet in AXIS Beheer."); }
+    keepSave();
+    $("ax-loginpanel").hidden = true; axLoad();
+  } catch (err) { $("ax-lerr").textContent = err.message || String(err); }
+  $("ax-lgo").disabled = false;
+});
+
+const axActive = (m) => m.active_until === null || new Date(ts(m.active_until)).getTime() > Date.now();
+function axState(o) {
+  if (o.approval_status === "pending") return ["soon", "Wacht"];
+  if (o.approval_status === "rejected") return ["revoked", "Afgewezen"];
+  if (o.approval_status === "withdrawn") return ["expired", "Ingetrokken"];
+  if (!o.licensed) return ["revoked", "Geen licentie"];
+  if (o.paid_until && new Date(ts(o.paid_until)).getTime() - Date.now() < 31 * 86400000) return ["soon", "Stopt " + fmtDate(o.paid_until)];
+  return ["active", "Actief"];
+}
+const axWipe = (o) => o.delete_after && new Date(ts(o.delete_after)).getTime() <= Date.now();
+
+async function axLoad() {
+  $("ax-main").hidden = false; $("ax-loginpanel").hidden = true;
+  try {
+    const [ov, signups, codes] = await Promise.all([axRpc("platform_overview"), axRpc("platform_signups"), axRpc("platform_licence_codes")]);
+    axOrgs = ov.organizations || [];
+    $("conn").textContent = axOrgs.length + " bedrijven"; $("conn").className = "conn ok";
+    axRenderSignups(signups || []); axRenderCodes(codes || []);
+  } catch (e) { $("conn").textContent = "AXIS: " + (e.message || e); $("conn").className = "conn bad"; return; }
+  axRenderList(); if (axSel) axRenderDetail();
+}
+
+function axRenderList() {
+  const s = $("ax-search").value.trim().toLowerCase(), f = $("ax-filter").value;
+  const n = { open: 0, ending: 0, closed: 0, wipe: 0 };
+  for (const o of axOrgs) {
+    const [st] = axState(o);
+    if (o.approval_status === "approved") { if (o.licensed) { n.open++; if (st === "soon") n.ending++; } else n.closed++; }
+    if (axWipe(o)) n.wipe++;
+  }
+  $("ax-n-open").textContent = n.open; $("ax-n-ending").textContent = n.ending; $("ax-n-closed").textContent = n.closed; $("ax-n-wipe").textContent = n.wipe;
+  const match = (o) => {
+    const [st] = axState(o);
+    if (f === "open") return o.approval_status === "approved" && o.licensed;
+    if (f === "ending") return o.licensed && st === "soon";
+    if (f === "closed") return o.approval_status === "approved" && !o.licensed;
+    if (f === "pending") return o.approval_status === "pending";
+    return true;
+  };
+  const shown = axOrgs.filter((o) => (!s || (o.name + " " + (o.owner_email || "")).toLowerCase().includes(s)) && match(o));
+  $("ax-rows").innerHTML = shown.length ? shown.map((o) => {
+    const [st, label] = axState(o);
+    const mods = AX_MODS.map(([k, l]) => { const m = o.modules.find((x) => x.module === k); return m && axActive(m) ? `<span class="mod on">${l}</span>` : ""; }).join("");
+    return `<tr class="row${o.id === axSel ? " sel" : ""}" data-id="${o.id}">
+      <td><div class="nm">${esc(o.name)}</div><div class="em">${esc(o.owner_email || "")}</div></td>
+      <td><span class="pill s-${st}">${esc(label)}</span>${axWipe(o) ? ' <span class="pill s-revoked">Wissen</span>' : ""}</td>
+      <td><div class="mods">${mods || '<span class="em">—</span>'}</div></td>
+      <td class="mono">${o.licensed ? (o.paid_until ? fmtDate(o.paid_until) : "altijd") : "—"}</td>
+      <td class="mono">${o.users}${o.crew ? " + " + o.crew + " crew" : ""}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="empty">${axOrgs.length ? "Niets gevonden met dit filter." : "Nog geen bedrijven."}</td></tr>`;
+}
+
+function axRenderDetail() {
+  const o = axOrgs.find((x) => x.id === axSel), d = $("ax-detail");
+  if (!o) { d.innerHTML = `<h2>Bedrijf</h2><p class="empty">Kies een bedrijf in de lijst.</p>`; return; }
+  const [st, label] = axState(o);
+  const approved = o.approval_status === "approved";
+  const plus1 = isoDay(addDays(31));
+  d.innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2>${esc(o.name)}</h2><span class="pill s-${st}">${esc(label)}</span></div>
+    <dl>
+      <dt>Eigenaar</dt><dd>${esc(o.owner_email || "—")}</dd>
+      <dt>Sinds</dt><dd class="mono">${fmtDate(o.created_at)}</dd>
+      <dt>Gebruikers</dt><dd class="mono">${o.users} kantoor · ${o.crew} crew</dd>
+      <dt>Betaald tot</dt><dd class="mono">${o.licensed ? (o.paid_until ? fmtDate(o.paid_until) : "voor altijd") : "—"}</dd>
+      ${o.closed_since ? `<dt>Dicht sinds</dt><dd class="mono">${fmtDate(o.closed_since)}</dd><dt>Wissen mag</dt><dd class="mono">vanaf ${fmtDate(o.delete_after)}${axWipe(o) ? ' · <span style="color:var(--orange)">klaar om te wissen</span>' : ""}</dd>` : ""}
+    </dl>
+    ${approved ? `<div><h2 style="font-size:13px">Modules</h2>${AX_MODS.map(([k, l]) => {
+      const m = o.modules.find((x) => x.module === k);
+      const on = m && axActive(m);
+      const txt = !m ? "uit" : !on ? "gestopt " + fmtDate(m.active_until) : m.active_until === null ? "altijd" : "tot " + fmtDate(m.active_until);
+      return `<div class="modrow" data-mod="${k}">
+        <div><span class="mod${on ? " on" : ""}">${l}</span></div>
+        <div class="em">${txt}${m ? " · " + esc(AX_SRC[m.source] || m.source) : ""}${m && m.max_users ? " · max " + m.max_users + " gebruikers" : ""}</div>
+        <div class="ctl">
+          <select data-k="months"><option value="1">1 mnd</option><option value="3">3 mnd</option><option value="12" selected>1 jaar</option><option value="forever">altijd</option></select>
+          <select data-k="source"><option value="abonnement">Betaald</option><option value="proef">Proef</option><option value="eigenaar">Gratis (ARGUS)</option></select>
+          <button type="button" class="gold" data-act="give">${on ? "Verleng" : "Aan"}</button>
+          ${on ? `<button type="button" class="ghost" data-act="stop">Stop</button>` : ""}
+          ${m ? `<input type="number" min="1" max="10000" placeholder="∞" value="${m.max_users || ""}" data-k="users" title="Max gebruikers (leeg = onbeperkt)" style="width:70px"><button type="button" class="ghost" data-act="users">Zet</button>` : ""}
+        </div></div>`;
+    }).join("")}</div>
+    ${o.licensed ? `<div class="acts">
+      <label>Laatste betaalde dag<input type="date" id="ax-end-day" value="${o.paid_until ? isoDay(new Date(ts(o.paid_until))) : plus1}"></label>
+      <button type="button" id="ax-end">Licentie stoppen</button>
+      <span class="sp"></span>
+      <button type="button" class="danger" id="ax-revoke">Direct intrekken</button>
+    </div>
+    <p class="note" style="margin:0">Stoppen: alles werkt door tot en met de laatste betaalde dag (meestal een maand na de laatste factuur). Intrekken: alles stopt nu. De gegevens blijven altijd bewaard.</p>` : `<p class="note" style="margin:0">Weer aanzetten: zet hierboven een module aan, of geef ze een nieuwe code.</p>`}
+    ${axConfirm === o.id ? `<div class="confirm"><span>Direct intrekken? Iedereen van ${esc(o.name)} ziet meteen "Geen actieve licentie".</span><input id="ax-revoke-why" placeholder="Reden (alleen ARGUS)" style="width:200px"><button type="button" class="danger solid" id="ax-revoke-yes">Intrekken</button><button type="button" class="ghost" id="ax-revoke-no">Annuleer</button></div>` : ""}`
+    : o.approval_status === "pending" ? `<div class="acts"><button type="button" class="gold" id="ax-approve">Goedkeuren</button><button type="button" class="ghost" id="ax-refuse">Afwijzen</button></div>`
+    : o.approval_status === "rejected" ? `<div class="acts"><button type="button" id="ax-approve">Toch goedkeuren</button></div>` : ""}`;
+
+  d.querySelectorAll(".modrow").forEach((row) => {
+    const k = row.dataset.mod, v = (x) => row.querySelector(`[data-k="${x}"]`);
+    const give = row.querySelector('[data-act="give"]'), stop = row.querySelector('[data-act="stop"]'), users = row.querySelector('[data-act="users"]');
+    if (give) give.onclick = () => { const mo = v("months").value, src = v("source").value;
+      axDo("platform_grant_module", { p_org: o.id, p_module: k, p_months: mo === "forever" ? null : +mo, p_source: mo === "forever" && src === "abonnement" ? "eigenaar" : src, p_note: "" }, "Module aan of verlengd"); };
+    if (stop) stop.onclick = () => { if (confirm(`Module stoppen voor ${o.name}?`)) axDo("platform_stop_module", { p_org: o.id, p_module: k }, "Module gestopt"); };
+    if (users) users.onclick = () => { const n = v("users").value.trim(); axDo("platform_set_max_users", { p_org: o.id, p_module: k, p_max_users: n ? +n : null }, n ? `Max ${n} gebruikers` : "Onbeperkt gebruikers"); };
+  });
+  if ($("ax-end")) $("ax-end").onclick = () => { const day = $("ax-end-day").value; if (day) axDo("platform_end_licence", { p_org: o.id, p_until: new Date(day + "T23:59:59").toISOString(), p_note: "" }, `Stopt na ${fmtDate(day)}`); };
+  if ($("ax-revoke")) $("ax-revoke").onclick = () => { axConfirm = o.id; axRenderDetail(); };
+  if ($("ax-revoke-no")) $("ax-revoke-no").onclick = () => { axConfirm = null; axRenderDetail(); };
+  if ($("ax-revoke-yes")) $("ax-revoke-yes").onclick = () => { const why = $("ax-revoke-why").value; axConfirm = null; axDo("platform_revoke_licence", { p_org: o.id, p_reason: why }, "Licentie ingetrokken"); };
+  if ($("ax-approve")) $("ax-approve").onclick = () => axDo("platform_decide_signup", { p_org: o.id, p_approve: true, p_reason: "" }, "Goedgekeurd: aanvrager krijgt een mail");
+  if ($("ax-refuse")) $("ax-refuse").onclick = () => { const why = prompt("Reden (de aanvrager ziet deze, mag leeg)"); if (why !== null) axDo("platform_decide_signup", { p_org: o.id, p_approve: false, p_reason: why }, "Afgewezen"); };
+}
+
+async function axDo(fn, args, msg) {
+  try { await axRpc(fn, args); toast(msg); await axLoad(); }
+  catch (e) { toast("Mislukt: " + (e.message || e), true); }
+}
+
+function axRenderSignups(list) {
+  $("ax-n-signups").textContent = list.length;
+  $("ax-signpanel").hidden = !list.length;
+  $("ax-signups").innerHTML = list.map((x) => `<div class="pc"><div><b>${esc(x.name)}</b>
+    <span class="em">${esc([x.person?.name, x.person?.email].filter(Boolean).join(" · "))} · aangemeld ${fmt(x.created_at)}</span></div>
+    <span><button type="button" class="gold" data-ok="${x.id}">Goedkeuren</button> <button type="button" class="ghost" data-no="${x.id}">Afwijzen</button></span></div>`).join("");
+  $("ax-signups").querySelectorAll("[data-ok]").forEach((b) => (b.onclick = () => axDo("platform_decide_signup", { p_org: b.dataset.ok, p_approve: true, p_reason: "" }, "Goedgekeurd: aanvrager krijgt een mail")));
+  $("ax-signups").querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { const why = prompt("Reden (de aanvrager ziet deze, mag leeg)"); if (why !== null) axDo("platform_decide_signup", { p_org: b.dataset.no, p_approve: false, p_reason: why }, "Afgewezen"); }));
+}
+
+const axDur = (m) => m === null ? "altijd" : m % 12 === 0 ? (m / 12) + " jaar" : m === 1 ? "1 maand" : m + " maanden";
+function axRenderCodes(list) {
+  $("ax-codes").innerHTML = list.length ? list.map((c) => `<tr>
+    <td class="mono">AXIS-…${esc(c.hint)}${c.note ? `<div class="em">${esc(c.note)}</div>` : ""}</td>
+    <td><div class="mods">${c.modules.map((m) => `<span class="mod">${esc((AX_MODS.find((x) => x[0] === m) || [m, m])[1])}</span>`).join("")}</div></td>
+    <td class="mono">${axDur(c.months)}${c.max_users ? " · max " + c.max_users : ""}</td>
+    <td class="mono">${c.uses}/${c.max_uses}${c.usable ? "" : ' <span class="pill s-expired">op</span>'}</td>
+    <td class="em">${c.redeemed_by.map((r) => esc(r.organization)).join(", ") || "—"}</td>
+    <td>${c.usable ? `<button type="button" class="ghost" data-end="${c.id}">Stop</button>` : ""}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty">Nog geen codes.</td></tr>`;
+  $("ax-codes").querySelectorAll("[data-end]").forEach((b) => (b.onclick = () => { if (confirm("Deze code stoppen? Hij werkt dan niet meer.")) axDo("platform_end_licence_code", { p_id: b.dataset.end }, "Code gestopt"); }));
+}
+
+$("ax-f-mods").innerHTML = AX_MODS.map(([k, l]) => `<label><input type="checkbox" value="${k}"${k === "verhuur" ? " checked" : ""}>${l}</label>`).join("");
+$("ax-newform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const mods = [...$("ax-f-mods").querySelectorAll("input:checked")].map((i) => i.value);
+  if (!mods.length) { toast("Kies een of meer modules", true); return; }
+  const mo = $("ax-f-months").value, users = $("ax-f-users").value.trim();
+  $("ax-f-go").disabled = true;
+  try {
+    const r = await axRpc("platform_create_licence_code", { p_modules: mods, p_months: mo === "forever" ? null : +mo, p_max_uses: +$("ax-f-uses").value || 1,
+      p_valid_until: null, p_note: $("ax-f-note").value.trim(), p_max_users: users ? +users : null });
+    $("ax-newkey").textContent = r.code; $("ax-newcode").hidden = false; $("ax-f-note").value = "";
+    toast("Code gemaakt"); axLoad();
+  } catch (err) { toast("Code maken mislukt: " + (err.message || err), true); }
+  $("ax-f-go").disabled = false;
+});
+$("ax-copy").onclick = async () => { try { await navigator.clipboard.writeText($("ax-newkey").textContent); toast("Code gekopieerd"); } catch { toast("Selecteer de code en kopieer met Ctrl+C"); } };
+$("ax-rows").addEventListener("click", (e) => { const tr = e.target.closest("tr.row"); if (!tr) return; axSel = tr.dataset.id; axConfirm = null; axRenderList(); axRenderDetail(); toDetail("ax-detail"); });
+$("ax-search").addEventListener("input", axRenderList);
+$("ax-filter").addEventListener("change", axRenderList);
+$("reload").addEventListener("click", () => { if (!$("v-axis").hidden && axSession) axLoad(); });
+
+// Resume a kept login (phone): swap the stored refresh tokens for fresh sessions, else show the login form.
+(async () => {
+  let k = null;
+  try { if (localStorage.getItem(KEEP + ".on")) k = JSON.parse(localStorage.getItem(KEEP) || "null"); $("l-keep").checked = !!localStorage.getItem(KEEP + ".on"); } catch {}
+  if (!k?.m) return;
+  $("l-go").disabled = true; $("l-err").textContent = "";
+  try {
+    session = await auth({ refresh_token: k.m }, "refresh_token");
+    if (k.a) { try { axSession = await axAuth({ refresh_token: k.a }, "refresh_token"); } catch { axSession = null; } }
+    await api("list");
+    keepSave();
+    enterApp();
+  } catch { session = null; axSession = null; try { localStorage.removeItem(KEEP); } catch {} $("l-err").textContent = "Sessie verlopen, log opnieuw in."; }
+  $("l-go").disabled = false;
+})();
+</script>
+</body>
+</html>

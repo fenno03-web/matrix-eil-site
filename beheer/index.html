@@ -291,7 +291,15 @@
         <div class="sum"><b id="ax-n-closed">–</b><span>Geen licentie</span></div>
         <div class="sum"><b id="ax-n-wipe">–</b><span>Klaar om te wissen</span></div>
         <div class="sum"><b id="ax-n-signups">–</b><span>Aanmeldingen</span></div>
+        <div class="sum"><b id="ax-n-demos">–</b><span>Demo-aanvragen</span></div>
       </div>
+
+      <section class="panel" id="ax-demopanel" hidden style="border-color:var(--gold)">
+        <h2>Demo-aanvragen (website)</h2>
+        <p class="note">Aanvragen van het demoformulier op matrixeil.nl. <b>Goedkeuren</b> maakt een eenmalige code met alle modules en mailt die meteen naar de aanvrager, met een knop om een account te maken. De code moet binnen 30 dagen gebruikt worden.</p>
+        <div id="ax-demos"></div>
+        <details id="ax-demos-done-wrap" hidden><summary class="note">Eerder beslist</summary><div id="ax-demos-done"></div></details>
+      </section>
 
       <section class="panel" id="ax-signpanel" hidden style="border-color:var(--gold)">
         <h2>Aanmeldingen AXIS</h2>
@@ -725,10 +733,11 @@ const axWipe = (o) => o.delete_after && new Date(ts(o.delete_after)).getTime() <
 async function axLoad() {
   $("ax-main").hidden = false; $("ax-loginpanel").hidden = true;
   try {
-    const [ov, signups, codes] = await Promise.all([axRpc("platform_overview"), axRpc("platform_signups"), axRpc("platform_licence_codes")]);
+    const [ov, signups, codes, demos] = await Promise.all([axRpc("platform_overview"), axRpc("platform_signups"), axRpc("platform_licence_codes"),
+      axRpc("platform_demo_requests").catch(() => null)]);
     axOrgs = ov.organizations || [];
     $("conn").textContent = axOrgs.length + " bedrijven"; $("conn").className = "conn ok";
-    axRenderSignups(signups || []); axRenderCodes(codes || []);
+    axRenderSignups(signups || []); axRenderCodes(codes || []); axRenderDemos(demos);
   } catch (e) { $("conn").textContent = "AXIS: " + (e.message || e); $("conn").className = "conn bad"; return; }
   axRenderList(); if (axSel) axRenderDetail();
 }
@@ -833,6 +842,55 @@ function axRenderSignups(list) {
     <span><button type="button" class="gold" data-ok="${x.id}">Goedkeuren</button> <button type="button" class="ghost" data-no="${x.id}">Afwijzen</button></span></div>`).join("");
   $("ax-signups").querySelectorAll("[data-ok]").forEach((b) => (b.onclick = () => axDo("platform_decide_signup", { p_org: b.dataset.ok, p_approve: true, p_reason: "" }, "Goedgekeurd: aanvrager krijgt een mail")));
   $("ax-signups").querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { const why = prompt("Reden (de aanvrager ziet deze, mag leeg)"); if (why !== null) axDo("platform_decide_signup", { p_org: b.dataset.no, p_approve: false, p_reason: why }, "Afgewezen"); }));
+}
+
+// Demo requests from the website: decided through the edge function demo-decide (it makes the code and mails it).
+async function axDecideDemo(id, approve, months, mail) {
+  const call = () => fetch(`${AXIS}/functions/v1/demo-decide`, {
+    method: "POST", headers: { apikey: AXIS_KEY, Authorization: `Bearer ${axSession.access}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ id, approve, months, mail }),
+  });
+  let r = await call();
+  if (r.status === 401 && axSession.refresh) { axSession = { ...axSession, ...(await axAuth({ refresh_token: axSession.refresh }, "refresh_token")) }; r = await call(); }
+  const j = await r.json().catch(() => ({}));
+  const why = { forbidden: "dit account mag niet beslissen", not_found: "aanvraag niet gevonden", already_decided: "er is al over beslist" }[j.status];
+  if (!r.ok || j.status !== "ok") throw new Error(why || j.message || j.status || `Fout ${r.status}`);
+  return j;
+}
+const AX_MAIL = { sent: "mail verstuurd", failed: "mail NIET verstuurd", not_configured: "mail staat niet aan", skipped: "geen mail", "": "" };
+function axRenderDemos(list) {
+  if (list === null) { $("ax-n-demos").textContent = "–"; $("ax-demopanel").hidden = true; return; }
+  const open = list.filter((x) => x.status === "pending"), done = list.filter((x) => x.status !== "pending").slice(0, 20);
+  $("ax-n-demos").textContent = open.length;
+  $("ax-demopanel").hidden = !list.length;
+  const facts = (x) => [x.phone, x.current_tool && "werkt met " + x.current_tool, x.team_size && x.team_size + " mensen", x.wants && "wil zien: " + x.wants].filter(Boolean).map(esc).join(" · ");
+  $("ax-demos").innerHTML = open.length ? open.map((x) => `<div class="pc"><div><b>${esc(x.company)}</b>
+    <span class="em">${esc(x.name)} · ${esc(x.email)} · ${fmt(x.created_at)} · ${esc(x.lang.toUpperCase())}</span>${facts(x) ? `<div class="em">${facts(x)}</div>` : ""}</div>
+    <span><select data-months="${x.id}" title="Hoe lang de demo loopt"><option value="1">1 maand</option><option value="3">3 maanden</option></select>
+    <button type="button" class="gold" data-dok="${x.id}">Goedkeuren</button> <button type="button" class="ghost" data-dno="${x.id}">Afwijzen</button></span></div>`).join("")
+    : `<p class="empty">Geen open aanvragen.</p>`;
+  $("ax-demos-done-wrap").hidden = !done.length;
+  $("ax-demos-done").innerHTML = done.map((x) => `<div class="pc"><div><b>${esc(x.company)}</b>
+    <span class="em">${esc(x.name)} · ${esc(x.email)} · ${x.status === "approved" ? "goedgekeurd" + (x.code_hint ? ", code …" + esc(x.code_hint) : "") + (x.code_used ? ", gebruikt" : "") : "afgewezen"} ${fmt(x.decided_at)}${AX_MAIL[x.mail_status] ? " · " + AX_MAIL[x.mail_status] : ""}</span></div></div>`).join("");
+  const busy = (b, on) => $("ax-demos").querySelectorAll("button").forEach((x) => (x.disabled = on));
+  $("ax-demos").querySelectorAll("[data-dok]").forEach((b) => (b.onclick = async () => {
+    const id = b.dataset.dok, months = +$("ax-demos").querySelector(`[data-months="${id}"]`).value;
+    busy(b, true);
+    try {
+      const r = await axDecideDemo(id, true, months, true);
+      toast(r.mail === "sent" ? `Goedgekeurd: code ${r.code} is gemaild` : `Goedgekeurd, maar ${AX_MAIL[r.mail] || "geen mail"}. Stuur deze code zelf: ${r.code}`, r.mail !== "sent");
+      if (r.mail !== "sent") { $("ax-newkey").textContent = r.code; $("ax-newcode").hidden = false; }
+      await axLoad();
+    } catch (e) { toast("Goedkeuren mislukt: " + (e.message || e), true); busy(b, false); }
+  }));
+  $("ax-demos").querySelectorAll("[data-dno]").forEach((b) => (b.onclick = async () => {
+    const x = open.find((y) => y.id === b.dataset.dno);
+    if (!confirm(`Demo-aanvraag van ${x.company} afwijzen?`)) return;
+    const mail = confirm("Een nette mail sturen dat het nu niet kan?\nOK = mail sturen, Annuleer = geen mail");
+    busy(b, true);
+    try { await axDecideDemo(x.id, false, 1, mail); toast("Afgewezen" + (mail ? ", mail verstuurd" : "")); await axLoad(); }
+    catch (e) { toast("Afwijzen mislukt: " + (e.message || e), true); busy(b, false); }
+  }));
 }
 
 const axDur = (m) => m === null ? "altijd" : m % 12 === 0 ? (m / 12) + " jaar" : m === 1 ? "1 maand" : m + " maanden";
