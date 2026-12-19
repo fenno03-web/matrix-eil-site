@@ -1,0 +1,10 @@
+{
+  "name": "ARGUS License Manager",
+  "short_name": "ARGUS Licenties",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07090c",
+  "theme_color": "#07090c",
+  "icons": [{ "src": "icon-256.png", "sizes": "256x256", "type": "image/png" }]
+}
