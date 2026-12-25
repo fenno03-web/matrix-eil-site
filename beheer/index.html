@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-256.png">
 <link rel="icon" href="icon-256.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>ARGUS License Manager 1.3.1</title>
+<title>ARGUS License Manager 1.4.1</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
   /* Layout: one working column; licence list left, the selected licence right (stacks on phones). ARGUS look: one dark world, gold = identity, cyan = active. */
@@ -201,7 +201,7 @@
 <div class="wrap" id="app" hidden>
   <header>
     <img src="medallion.webp" alt="">
-    <div class="brand"><b id="brand-name">ARGUS METRON</b><span>LICENTIES · v1.3.1</span></div>
+    <div class="brand"><b id="brand-name">ARGUS METRON</b><span>LICENTIES · v1.4.1</span></div>
     <nav class="prod" role="tablist" aria-label="Product">
       <button type="button" role="tab" id="tab-metron" aria-selected="true">Metron</button>
       <button type="button" role="tab" id="tab-axis" aria-selected="false">AXIS</button>
@@ -592,7 +592,7 @@ async function loadRequests(n) {
 }
 
 // Modules of a licence: the consoles and Metron Live. null (or "all") = everything, also what comes later.
-const MODS = [["ma3", "grandMA3"], ["chimp", "Chimp"], ["live", "Metron Live"]];
+const MODS = [["ma3", "grandMA3"], ["chimp", "Chimp"], ["hog", "Hog"], ["avolites", "Avolites"], ["live", "Metron Live"]];
 const modAll = (m) => !Array.isArray(m) || m.includes("all");
 function modText(l) {
   if (modAll(l.modules)) return "Alles";
